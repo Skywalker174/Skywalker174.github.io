@@ -1,45 +1,234 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Titus Weng | Portfolio</title>
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#dfdacb">
+<meta name="description" content="FIELD LAB 174. Titus Weng's interactive personal room: computer vision, graphics, systems, and hardware.">
+<title>Titus’s Room / FIELD LAB 174</title><link rel="icon" href="assets/field-lab/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/field-lab/lab.css">
+<noscript><style>#world-view,.corner-menu{display:none!important}#index-view[hidden]{display:block!important}body{overflow:auto!important}</style></noscript>
 </head>
-<body>
+<body data-view="world" data-stage="sealed">
+<a class="skip-link" href="#index">Open accessible project index</a>
+<div class="world-signature" aria-label="Field Lab 174, Titus Weng">TITUS’S ROOM<span>FIELD LAB 174</span></div>
+<div class="corner-menu"><button id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel">☰</button><nav id="menu-panel" aria-label="Site menu" hidden><a href="#index">Index</a><button data-exhibit="about">About</button><a href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a></nav></div>
 
-    <div class="mesh-container">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-        <div class="noise-overlay"></div>
+<main>
+<section id="world-view" aria-label="Titus’s personal room">
+
+<div
+  id="scene"
+  tabindex="0"
+  role="application"
+  aria-label="Move UNIT 174 with WASD or arrow keys, or use the touch joystick. Click or tap an object to interact directly. E or the contextual button uses nearby objects. Crystal markers identify portfolio objects. The corner menu opens the accessible index."
+></div>
+
+<div id="world-labels" aria-hidden="true"></div>
+
+<button
+  id="peel-button"
+  aria-label="Drag right to peel the sticker and open Titus’s room"
+>
+  <span id="peel-hint">PEEL TO OPEN</span>
+  <progress
+    id="peel-progress"
+    max="1"
+    value="0"
+    aria-label="Sticker peel progress"
+    hidden
+  ></progress>
+</button>
+
+<button id="peel-assist" hidden>Finish peeling →</button>
+
+<p class="loading" id="loading" role="status">
+  FIELD LAB 174
+  <span>Opening the room…</span>
+</p>
+
+<button class="interaction" id="interact" disabled>
+  <kbd>E</kbd>
+  <span>USE</span>
+</button>
+
+<div class="movement-hint">
+  <span>WASD <i>— Move</i></span>
+  <span>E <i>— Interact</i></span>
+  <span>Click <i>— Use objects</i></span>
+</div>
+
+<div class="unit-status">
+  <span class="status-dot"></span>
+  UNIT 174
+  <span id="unit-state" class="sr-only" aria-live="off">Ready</span>
+</div>
+
+<div id="joystick" role="group" aria-label="Movement joystick">
+  <span id="joystick-thumb"></span>
+  <span class="sr-only">Drag to move UNIT 174.</span>
+</div>
+
+<button id="secondary-interact" data-exhibit="hub" hidden>
+  USE COMPUTER
+</button>
+
+</section>
+
+<section id="index-view" aria-label="Portfolio index" hidden>
+
+<header class="index-header">
+  <h1>Index</h1>
+  <a href="#explore">← Return to room</a>
+</header>
+
+<nav class="index-links" aria-label="Direct links">
+  <a href="#work">Work</a>
+  <a href="#about">About</a>
+  <a href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+  <a href="https://github.com/Skywalker174" target="_blank" rel="noopener">GitHub ↗</a>
+  <a href="https://linkedin.com/in/titus-weng" target="_blank" rel="noopener">LinkedIn ↗</a>
+  <a href="mailto:TiduoWeng@gmail.com">Email ↗</a>
+</nav>
+
+<section id="work" class="index-records" aria-label="Work">
+
+<article>
+  <span>01 / Research desk</span>
+
+  <div>
+    <h2>Sign2Sign</h2>
+
+    <p>
+      Hand sign recognition. SVR 2024, 2nd Best Paper Award.
+    </p>
+
+    <div class="row-links">
+      <a href="https://websign2sign.web.app/" target="_blank" rel="noopener">Demo ↗</a>
+      <a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener">Paper ↗</a>
+      <a href="Sign2Signproject.pdf" target="_blank" rel="noopener">Poster ↗</a>
     </div>
+  </div>
+</article>
 
-    <nav class="top-nav">
-        <div class="nav-links">
-            <a href="/" class="nav-item active">Home</a>
-            <a href="/bio" class="nav-item">Bio</a>
-            <a href="/projects" class="nav-item">Projects</a>
-            <a href="/resume" class="nav-item">Resume</a>
-        </div>
-    </nav>
+<article>
+  <span>02 / Projects monitor</span>
 
-    <main class="main-content">
-        <section class="tab-content active">
-            <div class="hero-center">
-                <h1 class="main-name">TITUS WENG'S PORTFOLIO</h1>
-                <p class="subtitle">Creative Technologist + Graphics Engineer</p>
-                <div class="contact-links">
-                    <a href="mailto:TiduoWeng@gmail.com">TiduoWeng@gmail.com</a>
-                    <a href="https://linkedin.com/in/titus-weng" target="_blank">LinkedIn</a>
-                    <a href="https://github.com/Skywalker174" target="_blank">GitHub</a>
-                </div>
-            </div>
-        </section>
-    </main>
+  <div>
+    <h2>Projects</h2>
+
+    <details open>
+      <summary>Projects — 12 Items</summary>
+
+      <p>
+        Graphics, interactive, and virtual-environment projects.
+      </p>
+
+      <ol>
+        <li><a href="quest1/index.html">01 / 2D Static ↗</a></li>
+        <li><a href="quest2/quest2.html">02 / Animated ↗</a></li>
+        <li><a href="quest3/quest3.html">03 / Interactive ↗</a></li>
+        <li><a href="quest4/quest4.html">04 / Particles ↗</a></li>
+        <li><a href="quest5/quest5.html">05 / Deformation ↗</a></li>
+        <li><a href="quest6/quest6.html">06 / 3D Mesh ↗</a></li>
+        <li><a href="quest7/quest7.html">07 / Volumetric ↗</a></li>
+        <li><a href="quest8/quest8.html">08 / Ray Tracing ↗</a></li>
+        <li><a href="quest9/quest9.html">09 / Shading ↗</a></li>
+        <li><a href="quest10/quest10.html">10 / Acceleration ↗</a></li>
+        <li><a href="FinalProject/">11 / Fire &amp; Water ↗</a></li>
+        <li>
+          <a
+            href="https://virtualartgalleryv2.web.app/"
+            target="_blank"
+            rel="noopener"
+          >
+            12 / Virtual Art Gallery ↗
+          </a>
+        </li>
+      </ol>
+    </details>
+  </div>
+</article>
+
+<article>
+  <span>03 / Computer</span>
+
+  <div>
+    <h2>Operating Systems</h2>
+
+    <p>
+      Teaching assistant, CSCI 315. Processor management and memory allocation.
+    </p>
+
+    <div class="row-links">
+      <a href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+      <a href="https://github.com/Skywalker174" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</article>
+
+<article>
+  <span>04 / Electronics</span>
+
+  <div>
+    <h2>Line-tracking robot</h2>
+
+    <p>
+      Autonomous line following and stopping at designated positions.
+    </p>
+
+    <div class="row-links">
+      <a href="cart.mp4">Video ↗</a>
+    </div>
+  </div>
+</article>
+
+<article id="about">
+  <span>06 / Backpack</span>
+
+  <div>
+    <h2>Titus Weng</h2>
+
+    <p>
+      M.S. Computer Engineering, Columbia University · 2028
+      <br>
+      B.S. Computer Science &amp; Engineering, Bucknell University · 2026
+      <br><br>
+      Computer vision · interactive graphics · virtual environments · systems
+    </p>
+
+    <div class="row-links">
+      <a href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+      <a href="mailto:TiduoWeng@gmail.com">TiduoWeng@gmail.com ↗</a>
+    </div>
+  </div>
+</article>
+
+</section>
+
+<div class="index-settings">
+  <button id="quality" aria-pressed="false">Graphics: auto</button>
+  <button id="reset">Reset UNIT 174</button>
+  <button id="help">Controls</button>
+</div>
+
+</section>
+</main>
+
+<div id="notice" role="status" hidden></div>
+
+<dialog id="exhibit" aria-labelledby="exhibit-title">
+  <div class="exhibit-top">
+    <span id="exhibit-code"></span>
+    <button id="close-exhibit" aria-label="Close exhibit">EXIT ×</button>
+  </div>
+
+  <div id="exhibit-body"></div>
+
+  <footer class="exhibit-bottom">
+    FIELD LAB 174
+    <span>ESC — CLOSE</span>
+  </footer>
+</dialog>
+
+<script type="module" src="assets/field-lab/app.js"></script>
 
 </body>
 </html>
