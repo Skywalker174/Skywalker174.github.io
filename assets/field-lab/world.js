@@ -2400,6 +2400,7 @@ export function createRoom({
     new THREE.Group();
 
   scene.add(robot);
+  robot.scale.setScalar(.82);
 
 
   const torso =
@@ -2442,180 +2443,307 @@ export function createRoom({
   }
 
 
-  const body =
-    new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        .19,
-        .23,
-        .48,
-        6
-      ),
-      mat('orange')
-    );
+  // UNIT 174: a plush-like white seal with a continuous pear-shaped body.
+  const sealRound = new THREE.SphereGeometry(1, 16, 10);
+  const sealSmall = new THREE.SphereGeometry(1, 10, 6);
+  const sealMaterials = new Map();
+  // One tiny shared diffuse texture gives the fabric a quiet grain at close range.
+  const sealFabricCanvas = document.createElement('canvas');
+  sealFabricCanvas.width = sealFabricCanvas.height = 128;
+  const sealFabricContext = sealFabricCanvas.getContext('2d');
+  const sealFabricPixels = sealFabricContext.createImageData(128, 128);
+  let fabricSeed = 174;
+  for (let i = 0; i < sealFabricPixels.data.length; i += 4) {
+    fabricSeed = (Math.imul(fabricSeed, 1664525) + 1013904223) >>> 0;
+    const shade = 246 + (fabricSeed >>> 29);
+    sealFabricPixels.data[i] = shade;
+    sealFabricPixels.data[i + 1] = shade;
+    sealFabricPixels.data[i + 2] = shade;
+    sealFabricPixels.data[i + 3] = 255;
+  }
+  sealFabricContext.putImageData(sealFabricPixels, 0, 0);
+  const sealFabricTexture = new THREE.CanvasTexture(sealFabricCanvas);
+  sealFabricTexture.wrapS = sealFabricTexture.wrapT = THREE.RepeatWrapping;
+  sealFabricTexture.repeat.set(6, 6);
+  sealFabricTexture.colorSpace = THREE.SRGBColorSpace;
+  function pupMaterial(color) {
+    if (!sealMaterials.has(color)) {
+      const material = mat(color).clone();
+      material.flatShading = false;
+      if (['#faf9f1', '#f6f1e5', '#bdbbb3', '#d6d2c7'].includes(color)) {
+        material.map = sealFabricTexture;
+      }
+      sealMaterials.set(color, material);
+    }
+    return sealMaterials.get(color);
+  }
+  function sealPart(parent, geometry, x, y, z, sx, sy, sz, color) {
+    const mesh = new THREE.Mesh(geometry, pupMaterial(color));
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
+    parent.add(mesh);
+    return mesh;
+  }
+  const sealWhite = '#faf9f1';
+  const sealCream = '#f6f1e5';
+  // Smoothly joined implicit volumes are meshed once, at room creation.
+  // This produces one closed skin for the head, belly, four fins and tail root.
+  function makeSealSkin() {
+    const ellipsoid = (x, y, z, cx, cy, cz, rx, ry, rz) =>
+      (Math.hypot((x - cx) / rx, (y - cy) / ry, (z - cz) / rz) - 1)
+      * Math.min(rx, ry, rz);
+    const join = (a, b, radius) => {
+      const h = Math.max(radius - Math.abs(a - b), 0) / radius;
+      return Math.min(a, b) - h * h * radius * .25;
+    };
+    function field(x, y, z) {
+      let d = ellipsoid(x, y, z, 0, .25, -.16, .365, .245, .55);
+      d = join(d, ellipsoid(x, y, z, 0, .435, .12, .29, .245, .31), .13);
+      d = join(d, ellipsoid(x, y, z, 0, .700, .24, .39, .355, .35), .13);
+      for (const side of [-1, 1]) {
+        const dx = x - side * .365, dz = z - .205;
+        const u = dx * .86 - side * dz * .51;
+        const v = side * dx * .51 + dz * .86;
+        d = join(d, ellipsoid(u, y, v, 0, .091, 0, .135, .070, .235), .09);
+      }
+      d = join(d, ellipsoid(x, y, z, 0, .115, -.68, .14, .073, .30), .09);
+      for (const side of [-1, 1]) {
+        d = join(d, ellipsoid(x, y, z, side * .092, .095, -.96,
+          .135, .048, .18), .055);
+      }
+      return d;
+    }
+    // Fixed small grid: no runtime remeshing, physics or external model assets.
+    const step = .060, nx = 20, ny = 20, nz = 33;
+    const origin = [-.60, -.06, -1.20];
+    const points = [], values = [];
+    const index = (x, y, z) => (z * (ny + 1) + y) * (nx + 1) + x;
+    for (let z = 0; z <= nz; z++) for (let y = 0; y <= ny; y++)
+      for (let x = 0; x <= nx; x++) {
+        const p = [origin[0] + x * step, origin[1] + y * step, origin[2] + z * step];
+        points.push(p); values.push(field(...p));
+      }
+    const vertices = [], normals = [], uvs = [], indices = [], edgeCache = new Map();
+    const normal = new THREE.Vector3();
+    function edge(a, b) {
+      const key = a < b ? a + ':' + b : b + ':' + a;
+      if (edgeCache.has(key)) return edgeCache.get(key);
+      const t = values[a] / (values[a] - values[b]);
+      const p = points[a].map((v, i) => v + (points[b][i] - v) * t);
+      const [x, y, z] = p, e = .002;
+      normal.set(field(x + e, y, z) - field(x - e, y, z),
+        field(x, y + e, z) - field(x, y - e, z),
+        field(x, y, z + e) - field(x, y, z - e)).normalize();
+      const id = vertices.length / 3;
+      vertices.push(...p); normals.push(normal.x, normal.y, normal.z);
+      uvs.push(x + .6, (y + z) * .7);
+      edgeCache.set(key, id);
+      return id;
+    }
+    function triangle(a, b, c) {
+      const ax = vertices[b * 3] - vertices[a * 3];
+      const ay = vertices[b * 3 + 1] - vertices[a * 3 + 1];
+      const az = vertices[b * 3 + 2] - vertices[a * 3 + 2];
+      const bx = vertices[c * 3] - vertices[a * 3];
+      const by = vertices[c * 3 + 1] - vertices[a * 3 + 1];
+      const bz = vertices[c * 3 + 2] - vertices[a * 3 + 2];
+      const facing = (ay * bz - az * by) * normals[a * 3]
+        + (az * bx - ax * bz) * normals[a * 3 + 1]
+        + (ax * by - ay * bx) * normals[a * 3 + 2];
+      if (facing >= 0) indices.push(a, b, c); else indices.push(a, c, b);
+    }
+    const tetrahedra = [[0,5,1,6], [0,1,2,6], [0,2,3,6],
+      [0,3,7,6], [0,7,4,6], [0,4,5,6]];
+    for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++)
+      for (let x = 0; x < nx; x++) {
+        const cube = [index(x,y,z), index(x+1,y,z), index(x+1,y+1,z), index(x,y+1,z),
+          index(x,y,z+1), index(x+1,y,z+1), index(x+1,y+1,z+1), index(x,y+1,z+1)];
+        if (cube.every(i => values[i] >= 0) || cube.every(i => values[i] < 0)) continue;
+        for (const tetra of tetrahedra) {
+          const inside = [], outside = [];
+          for (const corner of tetra) {
+            const i = cube[corner]; (values[i] < 0 ? inside : outside).push(i);
+          }
+          if (!inside.length || !outside.length) continue;
+          if (inside.length === 1 || outside.length === 1) {
+            const single = inside.length === 1 ? inside[0] : outside[0];
+            const others = inside.length === 1 ? outside : inside;
+            triangle(...others.map(i => edge(single, i)));
+          } else {
+            const a = edge(inside[0], outside[0]), b = edge(inside[0], outside[1]);
+            const c = edge(inside[1], outside[0]), d = edge(inside[1], outside[1]);
+            triangle(a, b, c); triangle(b, d, c);
+          }
+        }
+      }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    geometry.computeBoundingSphere();
+    geometry.boundingSphere.radius += .20;
+    return geometry;
+  }
+  const sealCoatGeometry = makeSealSkin();
+  const coatPositions = sealCoatGeometry.attributes.position;
+  const coatNormals = sealCoatGeometry.attributes.normal;
+  sealPart(torso, sealCoatGeometry, 0, 0, 0, 1, 1, 1, sealWhite);
+  const sealHead = new THREE.Group();
+  sealHead.position.set(0, .685, .24);
+  torso.add(sealHead);
+  const coatBase = new Float32Array(coatPositions.array);
+  const coatBaseNormals = new Float32Array(coatNormals.array);
+  const coatVertex = new THREE.Vector3(), coatNormal = new THREE.Vector3();
+  function updateSealCoat() {
+    let changed = false;
+    for (const joint of sealRig) {
+      if (1 - Math.abs(joint.last.dot(joint.node.quaternion)) > .00000001) changed = true;
 
-  body.position.y =
-    .61;
+    }
+    if (!changed) return;
+    for (const joint of sealRig) joint.last.copy(joint.node.quaternion);
+    for (let i = 0; i < coatPositions.count; i++) {
+      const j = i * 3, x = coatBase[j], y = coatBase[j + 1], z = coatBase[j + 2];
+      let px = x, py = y, pz = z;
+      let nx = coatBaseNormals[j], ny = coatBaseNormals[j + 1], nz = coatBaseNormals[j + 2];
+      for (const joint of sealRig) {
+        const w = joint.weights[i];
+        if (!w) continue;
+        const p = joint.node.position;
+        coatVertex.set(x - p.x, y - p.y, z - p.z).applyQuaternion(joint.node.quaternion);
+        px += (coatVertex.x + p.x - x) * w;
+        py += (coatVertex.y + p.y - y) * w;
+        pz += (coatVertex.z + p.z - z) * w;
+        coatNormal.set(coatBaseNormals[j], coatBaseNormals[j + 1], coatBaseNormals[j + 2])
+          .applyQuaternion(joint.node.quaternion);
+        nx += (coatNormal.x - coatBaseNormals[j]) * w;
+        ny += (coatNormal.y - coatBaseNormals[j + 1]) * w;
+        nz += (coatNormal.z - coatBaseNormals[j + 2]) * w;
+      }
+      coatPositions.setXYZ(i, px, py, pz);
+      coatNormal.set(nx, ny, nz).normalize();
+      coatNormals.setXYZ(i, coatNormal.x, coatNormal.y, coatNormal.z);
+    }
+    coatPositions.needsUpdate = coatNormals.needsUpdate = true;
+  }
+  // A single padded muzzle, with softly blended grey fabric rather than separate discs.
+  const muzzleGeometry = new THREE.SphereGeometry(1, 20, 12);
+  const muzzleVertices = muzzleGeometry.attributes.position;
+  const muzzleColors = new Float32Array(muzzleVertices.count * 3);
+  const muzzleWhite = new THREE.Color(sealWhite);
+  const muzzleGrey = new THREE.Color('#85857f');
+  const muzzleColor = new THREE.Color();
+  for (let i = 0; i < muzzleVertices.count; i++) {
+    const x = muzzleVertices.getX(i) * .225;
+    const y = muzzleVertices.getY(i) * .135;
+    const z = muzzleVertices.getZ(i);
+    const left = ((x + .065) / .125) ** 2 + ((y - .005) / .082) ** 2;
+    const right = ((x - .065) / .125) ** 2 + ((y - .005) / .082) ** 2;
+    const dye = (1 - THREE.MathUtils.smoothstep(Math.min(left, right), .30, 1.35))
+      * THREE.MathUtils.smoothstep(z, .15, .65);
+    muzzleColor.copy(muzzleWhite).lerp(muzzleGrey, dye);
+    muzzleColor.toArray(muzzleColors, i * 3);
+  }
+  muzzleGeometry.setAttribute('color', new THREE.BufferAttribute(muzzleColors, 3));
+  const muzzleMaterial = pupMaterial(sealWhite).clone();
+  muzzleMaterial.vertexColors = true;
+  muzzleMaterial.color.set('#ffffff');
+  const muzzle = new THREE.Mesh(muzzleGeometry, muzzleMaterial);
+  muzzle.position.set(0, -.12, .320);
+  muzzle.scale.set(.145, .092, .075);
+  sealHead.add(muzzle);
+  const noseGeometry = sealSmall.clone();
+  const noseVertices = noseGeometry.attributes.position;
+  for (let i = 0; i < noseVertices.count; i++) {
+    // Broad top and tapered lower tip, like the little stitched plush nose.
+    noseVertices.setX(i, noseVertices.getX(i) * (.70 + .30 * noseVertices.getY(i)));
+  }
+  noseGeometry.computeVertexNormals();
+  sealPart(sealHead, noseGeometry, 0, -.069, .386, .027, .023, .014, '#494943');
+  sealPart(sealHead, sealSmall, -.007, -.060, .399, .004, .003, .002, '#b4b3a8');
 
-  torso.add(body);
-
-
-  const helmet =
-    new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        .32,
-        .29,
-        .39,
-        8
-      ),
-      mat('cream')
-    );
-
-  helmet.position.y =
-    1.04;
-
-  helmet.scale.z =
-    .8;
-
-  torso.add(helmet);
-
-
-  part(
-    torso,
-    0,
-    1.04,
-    .239,
-    .44,
-    .18,
-    .025,
-    'dark'
-  );
-
-  part(
-    torso,
-    -.1,
-    1.04,
-    .26,
-    .09,
-    .035,
-    .012,
-    'yellow'
-  );
-
-  part(
-    torso,
-    .1,
-    1.04,
-    .26,
-    .09,
-    .035,
-    .012,
-    'yellow'
-  );
-
-  part(
-    torso,
-    0,
-    .64,
-    -.22,
-    .3,
-    .32,
-    .15,
-    'blue'
-  );
-
-
-  const armL =
-    part(
-      torso,
-      -.28,
-      .64,
-      0,
-      .12,
-      .37,
-      .15,
-      'cream'
-    );
-
-  const armR =
-    part(
-      torso,
-      .28,
-      .64,
-      0,
-      .12,
-      .37,
-      .15,
-      'cream'
-    );
-
-
-  function leg(x) {
-    const g =
-      new THREE.Group();
-
-    g.position.set(
-      x,
-      .46,
-      0
-    );
-
-    robot.add(g);
-
-    part(
-      g,
-      0,
-      -.17,
-      0,
-      .14,
-      .34,
-      .17,
-      'dark'
-    );
-
-    part(
-      g,
-      0,
-      -.35,
-      .07,
-      .19,
-      .11,
-      .28,
-      'cream'
-    );
-
-    return g;
+  const sealEyes = [];
+  const sealEyeMaterial = new THREE.MeshPhongMaterial({ color: '#14191b', specular: '#858d90', shininess: 65 });
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Group();
+    eye.position.set(side * .168, .016, .338);
+    eye.rotation.y = side * .48;
+    const brow = sealPart(sealHead, sealSmall, side * .137, .143, .330,
+      .020, .024, .004, '#a7a8a1');
+    brow.rotation.y = side * .55;
+    sealHead.add(eye);
+    sealEyes.push(eye);
+    const eyeMesh = sealPart(eye, sealRound, 0, 0, .004, .054, .055, .034, '#171b19');
+    eyeMesh.material = sealEyeMaterial;
+    sealPart(eye, sealSmall, -.013, .018, .038, .006, .007, .002, '#ffffff');
   }
 
+  function muzzleSurface(x, y) {
+    const q = 1 - (x / .145) ** 2 - ((y + .12) / .092) ** 2;
+    return .320 + .075 * Math.sqrt(Math.max(0, q)) + .003;
+  }
+  const smilePoints = [
+    [-.035, -.157], [-.018, -.151], [0, -.133], [.018, -.151], [.035, -.157]
+  ].map(([x, y]) => new THREE.Vector3(x, y, muzzleSurface(x, y)));
+  const smile = new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(smilePoints), 12, .0025, 3, false), pupMaterial('#85847a'));
+  sealHead.add(smile);
+  const noseStem = new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.LineCurve3(new THREE.Vector3(0, -.087, .401),
+      new THREE.Vector3(0, -.133, muzzleSurface(0, -.133))),
+    2, .0025, 3, false), pupMaterial('#85847a'));
+  sealHead.add(noseStem);
 
-  const legL =
-    leg(-.125);
+  const whiskerVertices = [];
+  for (const side of [-1, 1]) {
+    for (const row of [-1, 0, 1]) {
+      whiskerVertices.push(side * .11, -.13 + row * .016, .365,
+        side * .205, -.14 + row * .026, .342);
+    }
+  }
+  const whiskerGeometry = new THREE.BufferGeometry();
+  whiskerGeometry.setAttribute('position', new THREE.Float32BufferAttribute(whiskerVertices, 3));
+  sealHead.add(new THREE.LineSegments(whiskerGeometry,
+    new THREE.LineBasicMaterial({ color: '#b3b5ab' })));
 
-  const legR =
-    leg(.125);
+  // Animation handles stay in place; their weights bend the joined skin.
+  function sealJoint(x, y, z) {
+    const joint = new THREE.Group(); joint.position.set(x, y, z); torso.add(joint); return joint;
+  }
+  const armL = sealJoint(-.26, .12, .10), armR = sealJoint(.26, .12, .10);
+  const legL = sealJoint(-.055, .095, -.82), legR = sealJoint(.055, .095, -.82);
+  const sealRig = [sealHead, armL, armR, legL, legR].map((node, jointIndex) => {
+    const weights = new Float32Array(coatPositions.count);
+    for (let i = 0; i < weights.length; i++) {
+      const x = coatBase[i * 3], y = coatBase[i * 3 + 1], z = coatBase[i * 3 + 2];
+      if (jointIndex === 0) weights[i] = THREE.MathUtils.smoothstep(y, .395, .625);
+      else if (jointIndex < 3) {
+        const side = jointIndex === 1 ? -1 : 1;
+        weights[i] = THREE.MathUtils.smoothstep(side * x, .235, .44)
+          * (1 - THREE.MathUtils.smoothstep(y, .15, .28))
+          * THREE.MathUtils.smoothstep(z, -.08, .10);
+      } else {
+        const side = jointIndex === 3 ? -1 : 1;
+        weights[i] = THREE.MathUtils.smoothstep(-z, .74, 1.01)
+          * THREE.MathUtils.smoothstep(side * x, -.02, .08);
+      }
+    }
+    return { node, weights, last: new THREE.Quaternion() };
+  });
+  const sealTag = part(torso, .32, .35, .02, .035, .055, .014, 'orange');
+  sealTag.rotation.z = -.12;
 
-
-  part(
-    torso,
-    .18,
-    1.33,
-    0,
-    .025,
-    .27,
-    .025,
-    'dark'
-  );
-
-  part(
-    torso,
-    .18,
-    1.48,
-    0,
-    .065,
-    .065,
-    .065,
-    'orange'
-  );
-
+  const sealPose = [torso, sealHead, armL, armR, legL, legR, ...sealEyes].map(node => ({
+    node, position: node.position.clone(), rotation: node.rotation.clone(), scale: node.scale.clone()
+  }));
+  function resetSealPose() {
+    for (const pose of sealPose) {
+      pose.node.position.copy(pose.position);
+      pose.node.rotation.copy(pose.rotation);
+      pose.node.scale.copy(pose.scale);
+    }
+  }
 
   const contact =
     new THREE.Mesh(
@@ -3484,30 +3612,22 @@ export function createRoom({
     228
   );
 
-  sc.fillStyle =
-    '#394f45';
-
-  sc.textAlign =
-    'center';
-
-  sc.font =
-    'bold 67px monospace';
-
-  sc.fillText(
-    "TITUS'S ROOM",
-    384,
-    119
-  );
-
-  sc.font =
-    '25px monospace';
-
-  sc.fillText(
-    'FIELD LAB 174',
-    384,
-    176
-  );
-
+  // The pull tab is printed on the seal itself, so the gesture has a clear target.
+  sc.fillStyle = '#c57d4e';
+  sc.fillRect(20, 20, 108, 216);
+  sc.fillStyle = '#fff7e4';
+  sc.textAlign = 'center';
+  sc.font = 'bold 52px sans-serif';
+  sc.fillText('→', 74, 125);
+  sc.font = 'bold 20px monospace';
+  sc.fillText('PULL', 74, 164);
+  sc.fillStyle = '#394f45';
+  sc.font = 'bold 56px monospace';
+  sc.fillText("TITUS'S ROOM", 443, 110);
+  sc.font = '22px monospace';
+  sc.fillText('FIELD LAB 174', 443, 157);
+  sc.font = 'bold 23px monospace';
+  sc.fillText('HOLD + DRAG RIGHT →', 443, 210);
 
   const sealTexture =
     new THREE.CanvasTexture(
@@ -3764,9 +3884,7 @@ export function createRoom({
       0
     );
 
-    legL.rotation.x =
-      legR.rotation.x =
-        0;
+    resetSealPose();
 
     rest =
       null;
@@ -4173,9 +4291,7 @@ export function createRoom({
         rest =
           null;
 
-        legL.rotation.x =
-          legR.rotation.x =
-            0;
+        resetSealPose();
 
         onSecondary?.(
           false
@@ -5396,111 +5512,58 @@ export function createRoom({
       }
 
 
+      resetSealPose();
       if (rest) {
-        restProgress =
-          Math.min(
-            1,
-            restProgress /
-            1 +
-            dt /
-            (
-              reduced
-                ? .1
-                : .5
-            )
-          );
-
-
-        const p =
-          THREE.MathUtils.smoothstep(
-            restProgress,
-            0,
-            1
-          );
-
-
-        const anchor =
-          rest === 'chair'
-            ? new THREE.Vector3(
-                1.45,
-                .3,
-                -1.87
-              )
-            : new THREE.Vector3(
-                -4.3,
-                1.15,
-                -2.8
-              );
-
-
-        robot.position
-          .lerpVectors(
-            restPosition,
-            anchor,
-            p
-          );
-
-
-        robot.rotation.y =
-          rest === 'chair'
-            ? Math.PI
-            : 0;
-
-
-        robot.rotation.x =
-          rest === 'bed'
-            ? -Math.PI /
-              2 *
-              p
-            : 0;
-
-
-        legL.rotation.x =
-          legR.rotation.x =
-            rest === 'chair'
-              ? -Math.PI /
-                2 *
-                p
-              : 0;
+        restProgress = Math.min(1, restProgress + dt / (reduced ? .1 : .5));
+        const p = THREE.MathUtils.smoothstep(restProgress, 0, 1);
+        const anchor = rest === 'chair'
+          ? new THREE.Vector3(1.45, .3, -2.15)
+          : new THREE.Vector3(-4.3, 1.15, -2.8);
+        robot.position.lerpVectors(restPosition, anchor, p);
+        robot.rotation.y = Math.PI;
+        robot.rotation.x = 0;
+        if (rest === 'chair') {
+          torso.position.y = .53 * p;
+          torso.scale.z = THREE.MathUtils.lerp(1, .55, p);
+          torso.rotation.x = -.08 * p;
+          armL.rotation.z = -.25 * p;
+          armR.rotation.z = .25 * p;
+          armL.rotation.x = -.15 * p;
+          armR.rotation.x = -.15 * p;
+          sealHead.rotation.x = .05 * p;
+        } else {
+          torso.position.y = .025 * p;
+          torso.rotation.x = .06 * p;
+          sealHead.rotation.x = .12 * p;
+          armL.rotation.z = -.08 * p;
+          armR.rotation.z = .08 * p;
+          if (!reduced) torso.scale.y = 1 + Math.sin(time * 1.5) * .009;
+        }
+      } else if (!reduced) {
+        if (moving) {
+          const paddle = Math.sin(time * 6);
+          armL.rotation.x = paddle * .11;
+          armR.rotation.x = -paddle * .11;
+          armL.rotation.y = paddle * .12;
+          armR.rotation.y = -paddle * .12;
+          legL.rotation.y = Math.sin(time * 4) * .09;
+          legR.rotation.y = -Math.sin(time * 4) * .09;
+          torso.position.y = Math.abs(Math.sin(time * 6)) * .015;
+          torso.rotation.z = paddle * .025;
+          sealHead.rotation.z = -paddle * .022;
+        } else {
+          torso.scale.y = 1 + Math.sin(time * 2) * .008;
+          torso.rotation.z = Math.sin(time * 1.2) * .008;
+          sealHead.rotation.y = Math.sin(time * 1.3) * .028;
+          sealHead.rotation.z = Math.sin(time * .85) * .045;
+          armL.rotation.y = Math.sin(time * 1.5) * .018;
+          armR.rotation.y = -Math.sin(time * 1.5) * .018;
+        }
       }
-
-      else if (!reduced) {
-        const swing =
-          moving
-            ? Math.sin(
-                time * 15
-              ) *
-              .42
-            : 0;
-
-
-        legL.rotation.x =
-          swing;
-
-        legR.rotation.x =
-          -swing;
-
-        armL.rotation.x =
-          -swing *
-          .7;
-
-        armR.rotation.x =
-          swing *
-          .7;
-
-
-        torso.position.y =
-          moving
-            ? Math.sin(
-                time * 30
-              ) *
-              .015
-            : Math.sin(
-                time * 2
-              ) *
-              .009;
-      }
-
+      updateSealCoat();
+      const blink = time % 6.2;
+      for (const eye of sealEyes) eye.scale.y = reduced || blink > .17
+        ? 1 : 1 - Math.sin(blink / .17 * Math.PI) * .88;
 
       contact.visible =
         !rest;

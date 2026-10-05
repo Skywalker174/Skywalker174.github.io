@@ -364,3 +364,8 @@ body{background:#dfdacb}body[data-stage]:not([data-stage=room]) .world-signature
     }
 
 }
+/* Keep the package instruction legible and separate from the assistance button. */
+#peel-hint{width:max-content;max-width:calc(100vw - 40px);box-sizing:border-box;white-space:pre-line;text-align:center;bottom:68px;padding:12px 18px;font-size:13px;line-height:1.65;letter-spacing:.3px;color:#30473c;background:#f6f0df;border:1px solid #b0ad97;border-radius:3px}
+#peel-progress{bottom:56px;width:220px;max-width:60vw;height:5px}
+#peel-assist{bottom:15px;font-size:11px}
+@media(max-width:650px){#peel-hint{bottom:77px;font-size:12px;padding:10px 13px}#peel-progress{bottom:65px}#peel-assist{bottom:20px}}
