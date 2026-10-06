@@ -40,7 +40,6 @@ export function createRoom({
     ).matches;
 
   const weak =
-    coarse ||
     (
       navigator.deviceMemory &&
       navigator.deviceMemory <= 4
@@ -50,17 +49,14 @@ export function createRoom({
       navigator.hardwareConcurrency <= 4
     );
 
-  let quality =
-    weak
-      ? 'light'
-      : 'auto';
+  let quality = 'auto';
 
   let dpr =
     Math.min(
       devicePixelRatio,
       weak
-        ? 1
-        : 1.5
+        ? 1.25
+        : coarse ? 1.75 : 1.5
     );
 
 
@@ -75,7 +71,7 @@ export function createRoom({
 
   const renderer =
     new THREE.WebGLRenderer({
-      antialias: !weak,
+      antialias: true,
       powerPreference: 'low-power'
     });
 
@@ -3220,11 +3216,11 @@ export function createRoom({
     i++
   ) {
     const tone =
-      .72 +
+      .84 +
       normals.getX(i) *
-      .2 +
+      .12 +
       normals.getZ(i) *
-      .13;
+      .10;
 
     faceTones.set(
       [
@@ -3250,22 +3246,16 @@ export function createRoom({
     new THREE.InstancedMesh(
       crystalGeometry,
       new THREE.MeshBasicMaterial({
-        vertexColors: true
+        vertexColors: true,
+        transparent: true,
+        opacity: .76,
+        depthWrite: false
       }),
       5
     );
 
 
-  const crystalColors = [
-    '#81c9dc',
-    '#e9b568',
-    '#d6ba68',
-    '#70c4ad',
-    '#93b867'
-  ].map(
-    c =>
-      new THREE.Color(c)
-  );
+  const crystalColors = majors.map(() => new THREE.Color('#49e6ba'));
 
 
   majors.forEach(
@@ -3289,6 +3279,7 @@ export function createRoom({
 
   const breathColor =
     new THREE.Color();
+  const crystalHighlight = new THREE.Color('#defff1');
 
 
   crystals.instanceColor.needsUpdate =
@@ -3627,7 +3618,7 @@ export function createRoom({
   sc.font = '22px monospace';
   sc.fillText('FIELD LAB 174', 443, 157);
   sc.font = 'bold 23px monospace';
-  sc.fillText('HOLD + DRAG RIGHT →', 443, 210);
+  sc.fillText('PEEL →', 443, 210);
 
   const sealTexture =
     new THREE.CanvasTexture(
@@ -3913,8 +3904,8 @@ export function createRoom({
         mode === 'light'
           ? 1
           : weak
-            ? 1
-            : 1.5
+            ? 1.25
+            : coarse ? 1.75 : 1.5
       );
 
     renderer.setPixelRatio(
@@ -5000,33 +4991,29 @@ export function createRoom({
       camera.aspect <
       .85;
 
-    const scale =
-      Math.max(
-        1,
-        1.28 /
-        camera.aspect
-      );
+    // Portrait follows the player instead of shrinking the entire room to fit.
+    const scale = portrait ? 1 : Math.max(1, 1.28 / camera.aspect);
 
     camera.fov =
       portrait
-        ? 46
+        ? 50
         : 43;
 
     desiredTarget.set(
       robot.position.x *
-      .1,
+      (portrait ? .85 : .1),
 
       .95,
 
       -.45 +
       robot.position.z *
-      .08
+      (portrait ? .85 : .08)
     );
 
     desiredCamera.set(
-      8.1 * scale,
-      10.4 * scale,
-      12.8 * scale
+      (portrait ? 5.8 : 8.1) * scale,
+      (portrait ? 7.6 : 10.4) * scale,
+      (portrait ? 9.2 : 12.8) * scale
     );
 
     desiredCamera.add(
@@ -5765,6 +5752,12 @@ export function createRoom({
     }
 
 
+    // A single transparent pass keeps the five markers inexpensive.
+    // Gentle cues remain visible in reduced-motion mode, without spinning.
+    crystals.material.opacity = reduced
+      ? .77 + Math.sin(time * .8) * .045
+      : .74 + Math.sin(time * 1.9) * .10;
+
     // Crystal markers.
 
     majors.forEach(
@@ -5777,8 +5770,8 @@ export function createRoom({
             time *
             (
               reduced
-                ? 1.2
-                : 1.75
+                ? .8
+                : 1.65
             ) +
             i * .6
           );
@@ -5795,8 +5788,8 @@ export function createRoom({
           wave *
           (
             reduced
-              ? .10
-              : .16
+              ? .12
+              : .28
           );
 
 
@@ -5805,31 +5798,12 @@ export function createRoom({
         );
 
 
-        const breath =
-          (
-            reduced
-              ? .68
-              : .55
-          ) +
-          (
-            reduced
-              ? .42
-              : .55
-          ) *
-          (
-            wave +
-            1
-          ) /
-          2;
-
-
+        const glow = (Math.sin(time * (reduced ? .8 : 1.9) + i * .6) + 1) / 2;
+        const breath = reduced ? .72 + glow * .38 : .64 + glow * .58;
         breathColor
-          .copy(
-            crystalColors[i]
-          )
-          .multiplyScalar(
-            breath
-          );
+          .copy(crystalColors[i])
+          .lerp(crystalHighlight, reduced ? .10 + glow * .08 : .08 + glow * .30)
+          .multiplyScalar(breath);
 
 
         crystals.setColorAt(
@@ -5870,9 +5844,9 @@ export function createRoom({
 
 
         scratch.scale.set(
-          .23 * scale,
-          .36 * scale,
-          .23 * scale
+          .27 * scale,
+          .40 * scale,
+          .27 * scale
         );
 
 
@@ -6072,11 +6046,11 @@ export function createRoom({
         slowFrames /
         frameCount >
         .35 &&
-        dpr > .85
+        dpr > 1
       ) {
         dpr =
           Math.max(
-            .8,
+            1,
             dpr - .2
           );
 

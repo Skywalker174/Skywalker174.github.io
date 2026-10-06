@@ -369,3 +369,16 @@ body{background:#dfdacb}body[data-stage]:not([data-stage=room]) .world-signature
 #peel-progress{bottom:56px;width:220px;max-width:60vw;height:5px}
 #peel-assist{bottom:15px;font-size:11px}
 @media(max-width:650px){#peel-hint{bottom:77px;font-size:12px;padding:10px 13px}#peel-progress{bottom:65px}#peel-assist{bottom:20px}}
+
+/* A floating swipe cue replaces the instructional panel. */
+#peel-gesture{position:absolute;left:50%;top:50%;transform:translateX(-50%);width:180px;height:52px;color:#a7592d;pointer-events:none;filter:drop-shadow(0 2px 3px #fff4df)}
+#peel-gesture svg{display:block;width:100%;height:100%;overflow:visible}
+.peel-trail{opacity:.45}
+.peel-swipe{animation:peel-swipe 2.2s ease-in-out infinite}
+@keyframes peel-swipe{0%,12%{transform:translateX(0);opacity:0}22%{opacity:1}75%{transform:translateX(106px);opacity:1}90%,100%{transform:translateX(106px);opacity:0}}
+#peel-hint{top:calc(50% + 60px);bottom:auto;padding:0;border:0;background:none;box-shadow:none;width:auto;max-width:calc(100vw - 32px);font:11px var(--mono);letter-spacing:1px;line-height:1.4;color:#71553f}
+body[data-stage]:not([data-stage=sealed]) #peel-gesture{display:none}
+body[data-stage]:not([data-stage=sealed]) #peel-hint{top:auto;bottom:max(86px,calc(env(safe-area-inset-bottom) + 76px))}
+#peel-progress{bottom:max(72px,calc(env(safe-area-inset-bottom) + 62px))}
+#peel-assist{font-size:11px;bottom:max(20px,env(safe-area-inset-bottom));border:0;background:none}
+@media(prefers-reduced-motion:reduce){.peel-swipe{animation:none;transform:translateX(50px)}}

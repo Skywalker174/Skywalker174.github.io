@@ -832,15 +832,15 @@ async function showView(view) {
                         matchMedia(
                           '(pointer: coarse)'
                         ).matches
-                          ? 'Touch the sticker · swipe right →\nPeel it off to open the room'
-                          : 'Hold the sticker · drag right →\nPeel it off to open the room'
+                          ? 'SWIPE TO PEEL'
+                          : 'DRAG TO PEEL'
                       )
                       : stage === 'peeling'
-                        ? 'Keep dragging right →'
+                        ? '→'
                         : (
                           stage === 'entering'
-                            ? 'ENTERING THE ROOM'
-                            : 'UNSEALED / OPENING'
+                            ? ''
+                            : ''
                         );
 
                   if (stage === 'room') {
@@ -877,16 +877,16 @@ async function showView(view) {
                     .textContent =
                     progress > 0 &&
                     progress < 1
-                      ? `${Math.floor(progress * 100)}% peeled · keep dragging right →`
+                      ? `${Math.floor(progress * 100)}%`
                       : progress === 0
                         ? (
                           matchMedia(
                             '(pointer: coarse)'
                           ).matches
-                            ? 'Touch the sticker · swipe right →\nPeel it off to open the room'
-                            : 'Hold the sticker · drag right →\nPeel it off to open the room'
+                            ? 'SWIPE TO PEEL'
+                            : 'DRAG TO PEEL'
                         )
-                        : 'UNSEALED / OPENING';
+                        : '';
                 },
 
                 onSecondary(value) {
