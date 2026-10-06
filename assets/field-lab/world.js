@@ -5859,10 +5859,12 @@ export function createRoom({
                 : 1;
 
 
+        // A golden-ratio silhouette: slightly slender, with equal horizontal axes.
+        const crystalWidth = .29;
         scratch.scale.set(
-          .33 * scale,
-          .33 * scale,
-          .33 * scale
+          crystalWidth * scale,
+          crystalWidth * 1.618 * scale,
+          crystalWidth * scale
         );
 
 
