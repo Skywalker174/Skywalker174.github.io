@@ -29,15 +29,15 @@ export function createRoom({
   onMoveIntent
 }) {
 
-  const reduced =
-    matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+  // Keep full room animations regardless of the operating system preference.
+  const reduced = false;
 
   const coarse =
     matchMedia(
       '(pointer: coarse)'
     ).matches;
+
+  const handheld = coarse || Math.min(innerWidth, innerHeight) < 650;
 
   const weak =
     (
@@ -50,13 +50,13 @@ export function createRoom({
     );
 
   let quality = 'auto';
+  // Keep native sharpness (up to DPR 2) on phones; auto quality does not blur it.
+  const autoDprFloor = Math.min(devicePixelRatio, handheld ? 2 : 1.25);
 
   let dpr =
     Math.min(
       devicePixelRatio,
-      weak
-        ? 1.25
-        : coarse ? 1.75 : 1.5
+      handheld ? 2 : weak ? 1.25 : 1.5
     );
 
 
@@ -3605,7 +3605,7 @@ export function createRoom({
 
   // The pull tab is printed on the seal itself, so the gesture has a clear target.
   sc.fillStyle = '#c57d4e';
-  sc.fillRect(20, 20, 108, 216);
+  sc.fillRect(20, 20, 120, 216);
   sc.fillStyle = '#fff7e4';
   sc.textAlign = 'center';
   sc.font = 'bold 52px sans-serif';
@@ -3618,7 +3618,7 @@ export function createRoom({
   sc.font = '22px monospace';
   sc.fillText('FIELD LAB 174', 443, 157);
   sc.font = 'bold 23px monospace';
-  sc.fillText('PEEL →', 443, 210);
+  sc.fillText('›  ›  ›', 443, 210);
 
   const sealTexture =
     new THREE.CanvasTexture(
@@ -3672,6 +3672,24 @@ export function createRoom({
 
   packageGroup.add(seal);
 
+
+  // A small arrow glides across the sticker itself, without a screen overlay.
+  const peelArrowShape = new THREE.Shape();
+  peelArrowShape.moveTo(-.48, -.055);
+  peelArrowShape.lineTo(.10, -.055);
+  peelArrowShape.lineTo(.10, -.19);
+  peelArrowShape.lineTo(.48, 0);
+  peelArrowShape.lineTo(.10, .19);
+  peelArrowShape.lineTo(.10, .055);
+  peelArrowShape.lineTo(-.48, .055);
+  peelArrowShape.closePath();
+  const peelArrow = new THREE.Mesh(
+    new THREE.ShapeGeometry(peelArrowShape),
+    new THREE.MeshBasicMaterial({color:'#729d8c',transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide})
+  );
+  peelArrow.rotation.x = -Math.PI / 2;
+  peelArrow.scale.setScalar(1.45);
+  packageGroup.add(peelArrow);
 
   const crease =
     new THREE.Mesh(
@@ -3902,10 +3920,8 @@ export function createRoom({
       Math.min(
         devicePixelRatio,
         mode === 'light'
-          ? 1
-          : weak
-            ? 1.25
-            : coarse ? 1.75 : 1.5
+          ? handheld ? 2 : 1
+          : handheld ? 2 : weak ? 1.25 : 1.5
       );
 
     renderer.setPixelRatio(
@@ -4192,13 +4208,13 @@ export function createRoom({
       height +=
         corner *
         (
-          .28 +
+          .48 +
           (
             stage === 'sealed' &&
             !reduced
               ? Math.sin(
                   time * 1.5
-                ) * .025
+                ) * .045
               : 0
           )
         );
@@ -4396,6 +4412,7 @@ export function createRoom({
           )
         )
   });
+
 
 
   const projectedMarker =
@@ -4991,34 +5008,22 @@ export function createRoom({
       camera.aspect <
       .85;
 
-    // Portrait follows the player instead of shrinking the entire room to fit.
-    const scale = portrait ? 1 : Math.max(1, 1.28 / camera.aspect);
-
-    camera.fov =
-      portrait
-        ? 50
-        : 43;
-
+    // Phone framing follows the character at a closer distance; room geometry stays unchanged.
+    const landscapePhone = handheld && camera.aspect >= 1.25;
+    const scale = portrait ? .86 : landscapePhone ? .76 : Math.max(1, 1.28 / camera.aspect);
+    camera.fov = portrait ? 50 : 43;
     desiredTarget.set(
-      robot.position.x *
-      (portrait ? .85 : .1),
-
+      robot.position.x * (handheld ? .75 : .1),
       .95,
-
-      -.45 +
-      robot.position.z *
-      (portrait ? .85 : .08)
+      -.45 + robot.position.z * (handheld ? .65 : .08)
     );
-
     desiredCamera.set(
-      (portrait ? 5.8 : 8.1) * scale,
-      (portrait ? 7.6 : 10.4) * scale,
-      (portrait ? 9.2 : 12.8) * scale
+      (portrait ? 5.8 : landscapePhone ? 6.2 : 8.1) * scale,
+      (portrait ? 7.6 : landscapePhone ? 9.6 : 10.4) * scale,
+      (portrait ? 9.2 : landscapePhone ? 13.2 : 12.8) * scale
     );
+    desiredCamera.add(desiredTarget);
 
-    desiredCamera.add(
-      desiredTarget
-    );
   }
 
 
@@ -5080,6 +5085,11 @@ export function createRoom({
       drawSeal(
         progress
       );
+      const cueTime = time % 7;
+      const cuePhase = THREE.MathUtils.clamp((cueTime - 1) / 2.2, 0, 1);
+      peelArrow.visible = stage === 'sealed' && cueTime > 1 && cueTime < 3.2;
+      peelArrow.position.set(-3.8 + cuePhase * 7.4, 4.82 + Math.sin(cuePhase * Math.PI) * .06, 1.26);
+      peelArrow.material.opacity = Math.sin(cuePhase * Math.PI) * .65;
 
 
       const percent =
@@ -5318,8 +5328,12 @@ export function createRoom({
         target
       );
 
-      packageGroup.visible =
-        p < .25;
+      const boxOpacity = 1 - THREE.MathUtils.smoothstep(p, 0, .42);
+      for (const material of packageFadeMaterials) {
+        material.opacity = boxOpacity;
+        material.depthWrite = boxOpacity > .98;
+      }
+      packageGroup.visible = boxOpacity > 0;
 
       robot.visible =
         true;
@@ -5684,6 +5698,8 @@ export function createRoom({
           ...shot.shot
         );
 
+
+
         camera.fov =
           focused
             ? 49
@@ -5753,10 +5769,10 @@ export function createRoom({
 
 
     // A single transparent pass keeps the five markers inexpensive.
-    // Gentle cues remain visible in reduced-motion mode, without spinning.
+    // Full floating, rotation and breathing animations stay enabled.
     crystals.material.opacity = reduced
-      ? .77 + Math.sin(time * .8) * .045
-      : .74 + Math.sin(time * 1.9) * .10;
+      ? .74 + Math.sin(time * 1.0) * .13
+      : .72 + Math.sin(time * 1.7) * .17;
 
     // Crystal markers.
 
@@ -5770,8 +5786,8 @@ export function createRoom({
             time *
             (
               reduced
-                ? .8
-                : 1.65
+                ? .95
+                : 1.55
             ) +
             i * .6
           );
@@ -5788,8 +5804,8 @@ export function createRoom({
           wave *
           (
             reduced
-              ? .12
-              : .28
+              ? .28
+              : .42
           );
 
 
@@ -5798,11 +5814,11 @@ export function createRoom({
         );
 
 
-        const glow = (Math.sin(time * (reduced ? .8 : 1.9) + i * .6) + 1) / 2;
-        const breath = reduced ? .72 + glow * .38 : .64 + glow * .58;
+        const glow = (Math.sin(time * (reduced ? 1.0 : 1.7) + i * .6) + 1) / 2;
+        const breath = reduced ? .55 + glow * .70 : .50 + glow * .80;
         breathColor
           .copy(crystalColors[i])
-          .lerp(crystalHighlight, reduced ? .10 + glow * .08 : .08 + glow * .30)
+          .lerp(crystalHighlight, reduced ? .04 + glow * .36 : .04 + glow * .46)
           .multiplyScalar(breath);
 
 
@@ -5844,9 +5860,9 @@ export function createRoom({
 
 
         scratch.scale.set(
-          .27 * scale,
-          .40 * scale,
-          .27 * scale
+          .33 * scale,
+          .33 * scale,
+          .33 * scale
         );
 
 
@@ -6016,6 +6032,7 @@ export function createRoom({
     }
 
 
+    roomVisuals.visible = ['opening', 'entering', 'room'].includes(stage);
     renderer.render(
       scene,
       camera
@@ -6046,11 +6063,11 @@ export function createRoom({
         slowFrames /
         frameCount >
         .35 &&
-        dpr > 1
+        dpr > autoDprFloor
       ) {
         dpr =
           Math.max(
-            1,
+            autoDprFloor,
             dpr - .2
           );
 
@@ -6151,6 +6168,26 @@ export function createRoom({
   }
 
 
+  const packageMaterialClones = new Map();
+  packageGroup.traverse(node => {
+    if (!node.isMesh) return;
+    if (!packageMaterialClones.has(node.material)) {
+      const material = node.material.clone();
+      material.transparent = true;
+      packageMaterialClones.set(node.material, material);
+    }
+    node.material = packageMaterialClones.get(node.material);
+  });
+  const packageFadeMaterials = [...packageMaterialClones.values()];
+
+  const roomVisuals = new THREE.Group();
+
+  for (const child of [...scene.children]) {
+    if (child !== packageGroup && !child.isLight) roomVisuals.add(child);
+  }
+  scene.add(roomVisuals);
+
+
   onQuality?.(
     quality
   );
@@ -6169,6 +6206,12 @@ export function createRoom({
     peel,
     assistPeel,
     getPeelProgress,
+    getSealDragLength() {
+      camera.updateMatrixWorld();
+      const left = new THREE.Vector3(-4.8, 4.585, .15).project(camera);
+      const right = new THREE.Vector3(4.8, 4.585, .15).project(camera);
+      return Math.max(100, Math.abs(right.x - left.x) * container.clientWidth * .5 * .92);
+    },
     interact,
 
     setPaused:

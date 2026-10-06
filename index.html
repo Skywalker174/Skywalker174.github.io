@@ -22,22 +22,13 @@
 ></div>
 
 <div id="world-labels" aria-hidden="true"></div>
+<div id="rotate-phone" role="img" aria-label="Rotate your phone for a wider view" title="Rotate your phone for a wider view"><svg viewBox="0 0 40 40" fill="none"><rect x="13" y="9" width="14" height="22" rx="3" stroke="currentColor" stroke-width="1.6" transform="rotate(-25 20 20)"/><path d="M7 20a13 13 0 0 1 19-12M26 4v4h-4M33 20a13 13 0 0 1-19 12M14 36v-4h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
 <button
   id="peel-button"
-  aria-label="Press and hold the orange PULL tab, then drag right to peel the sticker and open Titus’s room"
+  aria-label="Hold the lifted orange corner of the sticker and drag right to peel the seal"
 >
-  <span id="peel-gesture" aria-hidden="true">
-    <svg viewBox="0 0 180 52" fill="none">
-      <path class="peel-trail" d="M20 26H158" stroke="currentColor" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
-      <g class="peel-swipe">
-        <circle cx="20" cy="26" r="12" fill="#fff4df" stroke="currentColor" stroke-width="2"/>
-        <circle cx="20" cy="26" r="4" fill="currentColor"/>
-        <path d="M42 26H64M56 18L64 26L56 34" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-    </svg>
-  </span>
-  <span id="peel-hint">DRAG TO PEEL</span>
+  <span id="peel-hint" class="sr-only">DRAG THE SEAL TO OPEN</span>
   <progress
     id="peel-progress"
     max="1"

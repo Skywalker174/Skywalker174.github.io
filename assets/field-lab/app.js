@@ -580,12 +580,7 @@ function openExhibit(id) {
     !dialog.open &&
     (
       id === 'graphics' ||
-      (
-        id === 'hub' &&
-        !matchMedia(
-          '(prefers-reduced-motion: reduce)'
-        ).matches
-      )
+      id === 'hub'
     )
   ) {
     panelTimer = setTimeout(
@@ -832,8 +827,8 @@ async function showView(view) {
                         matchMedia(
                           '(pointer: coarse)'
                         ).matches
-                          ? 'SWIPE TO PEEL'
-                          : 'DRAG TO PEEL'
+                          ? 'DRAG THE SEAL TO OPEN'
+                          : 'DRAG THE SEAL TO OPEN'
                       )
                       : stage === 'peeling'
                         ? '→'
@@ -869,6 +864,7 @@ async function showView(view) {
                   $('#peel-progress').value =
                     progress;
 
+
                   $('#peel-assist').hidden =
                     progress < .03 ||
                     progress >= 1;
@@ -883,8 +879,8 @@ async function showView(view) {
                           matchMedia(
                             '(pointer: coarse)'
                           ).matches
-                            ? 'SWIPE TO PEEL'
-                            : 'DRAG TO PEEL'
+                            ? 'DRAG THE SEAL TO OPEN'
+                            : 'DRAG THE SEAL TO OPEN'
                         )
                         : '';
                 },
@@ -1065,7 +1061,8 @@ peelButton
         x: e.clientX,
         y: e.clientY,
         progress:
-          room.getPeelProgress(),
+          Math.max(room.getPeelProgress(), Number(peelButton.dataset.peelTarget) || 0),
+        length: room.getSealDragLength(),
         moved: false
       };
 
@@ -1092,46 +1089,12 @@ peelButton
         e.clientX -
         peelGesture.x;
 
-      const dy =
-        peelGesture.y -
-        e.clientY;
-
-      if (
-        Math.hypot(
-          dx,
-          dy
-        ) > 6
-      ) {
-        peelGesture.moved =
-          true;
-      }
-
-      const length =
-        Math.max(
-          140,
-          Math.min(
-            440,
-            innerWidth * .56
-          )
-        );
-
-      const lift =
-        Math.max(
-          160,
-          Math.min(
-            350,
-            innerHeight * .36
-          )
-        );
-
-      room.peel(
-        peelGesture.progress +
-        Math.max(
-          0,
-          dx / length,
-          dy / lift
-        )
-      );
+      if (Math.abs(dx) > 4) peelGesture.moved = true;
+      const length = peelGesture.length;
+      const progress = peelGesture.progress + Math.max(0, dx / length);
+      const target = Math.min(1, progress >= .97 ? 1 : progress);
+      peelButton.dataset.peelTarget = Math.max(Number(peelButton.dataset.peelTarget) || 0, target);
+      room.peel(target);
     }
   );
 
@@ -1142,16 +1105,6 @@ function endPeelGesture(e) {
     peelGesture?.id
   ) {
     return;
-  }
-
-  if (!peelGesture.moved) {
-    room.peel(
-      Math.min(
-        1,
-        room.getPeelProgress() +
-        .08
-      )
-    );
   }
 
   peelGesture = null;
