@@ -410,8 +410,8 @@ export function createRoom({
       [
         '2024    SIGN2SIGN / SVR',
         '2025    WEBGPU / CSCI 379',
-        '        OPERATING SYSTEMS',
-        '        VIRTUAL ART GALLERY'
+        '2025-26 OS TA / CSCI 315',
+        '2026-   COLUMBIA / M.S. CE'
       ],
       '#e9e9d8',
       '#496855'

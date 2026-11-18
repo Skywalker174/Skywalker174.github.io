@@ -193,7 +193,7 @@ const exhibits = {
       </p>
 
       <p>
-        <b>2025–present</b>
+        <b>2025–2026</b>
         — Operating Systems teaching assistant, CSCI 315.
       </p>
 
@@ -290,7 +290,7 @@ const exhibits = {
       </div>
 
       <p>
-        Assisting students with processor management
+        Assisted students with processor management
         and memory allocation at Bucknell University.
       </p>
 
