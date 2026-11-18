@@ -1,0 +1,10 @@
+[{"w":0,"walk":7.4},{"w":1,"walk":5.0},
+ {"w":0,"act":3.2,"note":"melt"},
+ {"w":0,"walk":6.4},{"w":0,"walk":7.6},{"w":0,"jump":1,"t":0.5,"note":"fire over pit"},
+ {"w":1,"walk":7.55},{"w":1,"jump":1,"t":0.5,"note":"ice over pit"},
+ {"w":1,"walk":14.6},{"w":0,"walk":12.5},
+ {"w":1,"act":2.5,"note":"freeze1"},{"w":1,"walk":16.8},{"w":1,"act":2.0},{"w":1,"walk":19.2},{"w":1,"act":2.0},{"w":1,"walk":22.4,"note":"ice across"},
+ {"w":0,"walk":22.0,"note":"fire across"},
+ {"w":1,"walk":25.6},{"w":1,"act":2.5,"note":"cool1"},{"w":1,"walk":28.0},{"w":1,"act":2.5},{"w":1,"walk":30.4},{"w":1,"act":2.5},{"w":1,"walk":33.0,"note":"ice over lava"},
+ {"w":0,"walk":33.0,"note":"fire through lava"},
+ {"w":1,"walk":35.6},{"w":0,"walk":36.2},{"wait":1.2}]

@@ -1,0 +1,6 @@
+build/
+*.exe
+*.obj
+softraster
+test_sr
+out.bmp

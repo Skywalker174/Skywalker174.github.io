@@ -1,3 +1,5 @@
+import './locale.js';
+import { chinese } from './language.js';
 const $ = selector => document.querySelector(selector);
 
 const dialog = $('#exhibit'), menu = $('#menu-panel');
@@ -13,9 +15,28 @@ const questNames = [
   'Ray Tracing',
   'Shading',
   'Acceleration',
-  'Fire & Water',
-  'Virtual Art Gallery'
+  'Ringout (2-Player Brawl)',
+  'Virtual Art Gallery',
+  'Software Rasterizer (C++)',
+  'Token Queue (Inference Scheduling)',
+  'Model Relay (AI Workflow)',
+  'Stellar Atlas (3D Galaxy to Earth)',
+  'Kelvin & Celsius (WebGPU Thermal Sandbox)',
+  'Splat Viewer (WebGPU Gaussian Splatting)'
 ];
+
+// quests 2-10 follow questN/questN.html; everything else is listed here
+const projectUrls = {
+  1: 'quest1/index.html',
+  11: 'projects/ringout/',
+  12: 'https://virtualartgalleryv2.web.app/',
+  13: 'projects/softraster/',
+  14: 'projects/token-queue/',
+  15: 'projects/model-relay/',
+  16: 'projects/stellar-atlas/',
+  17: 'Kelvin/',
+  18: 'projects/splat-viewer/'
+};
 
 const link = (url, title, primary = false) =>
   `<a href="${url}" ${
@@ -27,22 +48,15 @@ const link = (url, title, primary = false) =>
 const projectItems = {
   projects: {
     name: 'Projects',
-    tags: 'Graphics / Interactive / Virtual Environments',
-    description: 'Twelve projects and experiments.',
+    tags: 'Graphics / Interactive / Virtual Environments / Systems',
+    description: `${questNames.length} projects and experiments.`,
 
     body: () =>
       `<ul class="experiment-list">${
         questNames.map((name, i) => {
           const n = i + 1;
 
-          const url =
-            n === 1
-              ? 'quest1/index.html'
-              : n === 11
-                ? 'FinalProject/'
-                : n === 12
-                  ? 'https://virtualartgalleryv2.web.app/'
-                  : `quest${n}/quest${n}.html`;
+          const url = projectUrls[n] ?? `quest${n}/quest${n}.html`;
 
           return `<li>${link(
             url,
@@ -74,7 +88,7 @@ function projectBrowser() {
 
     <p class="project-status">
       PROJECTS / LOCAL BROWSER
-      <span>12 ENTRIES</span>
+      <span>${questNames.length} ENTRIES</span>
     </p>
   `;
 }
@@ -141,13 +155,13 @@ const exhibits = {
     body: `
       <div class="resume-actions">
         ${link(
-          'resume.pdf',
+          'resume/',
           'View resume',
           true
         )}
 
         <a
-          href="resume.pdf"
+          href="${chinese ? 'resume/zh.pdf' : 'resume.pdf'}"
           download
           class="primary-link"
         >
@@ -282,7 +296,7 @@ const exhibits = {
 
       <div class="row-links">
         ${link(
-          'resume.pdf',
+          'resume/',
           'Resume'
         )}
 
@@ -346,7 +360,7 @@ const exhibits = {
     body: `
       <p>
         M.S. Computer Engineering,
-        Columbia University · 2028
+        Columbia University · expected December 2027
         <br>
         B.S. Computer Science & Engineering,
         Bucknell University · 2026
@@ -358,7 +372,7 @@ const exhibits = {
       </p>
 
       ${link(
-        'resume.pdf',
+        'resume/',
         'Resume',
         true
       )}
@@ -931,15 +945,7 @@ async function showView(view) {
 
 
 function route() {
-  showView(
-    [
-      '#index',
-      '#work',
-      '#about'
-    ].includes(location.hash)
-      ? 'index'
-      : 'world'
-  );
+  showView(['#index', '#work', '#about'].includes(location.hash) ? 'index' : 'world');
 
   if (
     [

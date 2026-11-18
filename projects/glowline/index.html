@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Glowline — a two-button light-trail arena game in WebGPU</title>
+<link rel="icon" href="../../assets/field-lab/favicon.svg">
+<style>
+  html, body { margin: 0; height: 100%; background: #030408; color: #e8ecff; overflow: hidden;
+    font: 14px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .top { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; pointer-events: none; }
+  .top a { pointer-events: auto; color: #9aa6ff; text-decoration: none; white-space: nowrap; }
+  #scores { display: flex; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+  #scores span { display: inline-flex; align-items: center; gap: 4px; color: var(--c); }
+  #scores small { opacity: .6; font-size: 10px; margin-right: 2px; }
+  #scores i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--c); opacity: .45; }
+  #scores i.on { background: var(--c); opacity: 1; box-shadow: 0 0 6px var(--c); }
+  .centre { position: fixed; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; text-shadow: 0 0 12px #000, 0 0 4px #000; padding: 0 16px; }
+  #banner { font-size: clamp(18px, 3.4vw, 34px); font-weight: 700; letter-spacing: .03em; }
+  #sub { margin-top: 6px; color: #b4bdf0; }
+  .keys { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); text-align: center; color: #8a93c8; font-size: 12px; pointer-events: none; }
+  .pad { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); display: none; gap: 10px; }
+  .pad.one { left: 12px; } .pad.two { right: 12px; }
+  .pad button { width: 68px; height: 68px; border-radius: 18px; font: inherit; font-size: 22px; color: var(--c); background: rgba(10, 12, 26, .55); border: 2px solid var(--c); }
+  .pad small { position: absolute; top: -18px; left: 0; right: 0; text-align: center; color: var(--c); font-size: 11px; }
+  @media (pointer: coarse) { .pad { display: flex; } .keys { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="top"><a href="../../#index" title="Back to the index">← Glowline</a><div id="scores"></div></div>
+<div class="centre"><div id="banner"></div><div id="sub"></div></div>
+<div class="keys">Amber: A / D &nbsp;·&nbsp; Cyan: ← / → &nbsp;·&nbsp; both keys together = hop over one trail &nbsp;·&nbsp; first to 5 rounds</div>
+<div class="pad one" style="--c: rgb(255,179,46)"><small>both = hop</small>
+  <button id="p0left" type="button" aria-label="Amber turn left">↺</button><button id="p0right" type="button" aria-label="Amber turn right">↻</button></div>
+<div class="pad two" style="--c: rgb(51,209,255)"><small id="join">tap to join</small>
+  <button id="p1left" type="button" aria-label="Cyan turn left">↺</button><button id="p1right" type="button" aria-label="Cyan turn right">↻</button></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

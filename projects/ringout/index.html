@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ringout — a bumper-brawl arena game in WebGPU</title>
+<link rel="icon" href="../../assets/field-lab/favicon.svg">
+<style>
+  html, body { margin: 0; height: 100%; background: #05040a; color: #e8ecff; overflow: hidden;
+    font: 14px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .top { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 12px; pointer-events: none; }
+  .top a { pointer-events: auto; color: #9aa6ff; text-decoration: none; white-space: nowrap; }
+  #scores { display: flex; gap: 6px 18px; flex-wrap: wrap; justify-content: flex-end; }
+  #scores span { display: inline-flex; align-items: center; gap: 4px; color: var(--c); }
+  #scores span.out b, #scores span.out em { opacity: .4; text-decoration: line-through; }
+  #scores small { opacity: .6; font-size: 10px; }
+  #scores em { font-style: normal; font-weight: 700; min-width: 3.2em; text-align: right; margin-right: 4px; color: #fff; }
+  #scores i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--c); opacity: .45; }
+  #scores i.on { background: var(--c); opacity: 1; box-shadow: 0 0 6px var(--c); }
+  .centre { position: fixed; left: 0; right: 0; top: 12%; text-align: center; pointer-events: none; text-shadow: 0 0 12px #000, 0 0 4px #000; padding: 0 16px; }
+  #banner { font-size: clamp(18px, 3.2vw, 32px); font-weight: 700; letter-spacing: .03em; }
+  #sub { margin-top: 6px; color: #b4bdf0; }
+  .keys { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); text-align: center; color: #8a93c8; font-size: 12px; pointer-events: none; padding: 0 10px; }
+  #stickzone { position: fixed; left: 0; top: 0; bottom: 0; width: 55%; display: none; }
+  #knob { position: fixed; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px solid rgb(255,173,41); background: rgba(255,173,41,.18); pointer-events: none; }
+  #dash { position: fixed; right: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: 92px; height: 92px; border-radius: 50%; display: none;
+    font: inherit; font-size: 17px; font-weight: 700; color: rgb(255,173,41); background: rgba(10, 10, 26, .55); border: 2px solid rgb(255,173,41); }
+  @media (pointer: coarse) { #stickzone, #dash { display: block; } .keys { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="stickzone"></div><div id="knob" hidden></div>
+<button id="dash" type="button">Dash</button>
+<div class="top"><a href="../../#index" title="Back to the index">← Ringout</a><div id="scores"></div></div>
+<div class="centre"><div id="banner"></div><div id="sub"></div></div>
+<div class="keys">Amber: W A S D + Space &nbsp;·&nbsp; Cyan: arrow keys + Enter &nbsp;·&nbsp; dash into rivals to knock them off &nbsp;·&nbsp; higher % flies further &nbsp;·&nbsp; first to 5</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

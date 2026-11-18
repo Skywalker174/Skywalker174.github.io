@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#050508">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Kelvin &amp; Celsius</title>
+  <meta name="description" content="A two-player co-op puzzle game on a GPU-simulated thermal sandbox, written from scratch in WebGPU and WGSL.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <!-- in-game hud -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <span class="hud-lvl" id="hudLevel">1</span>
+      <span class="hud-name" id="hudName">First Light</span>
+    </div>
+    <div class="hud-time" id="hudTime">0:00.0</div>
+    <div class="hud-right">
+      <span class="pw fire" id="hudFire">Celsius <kbd>S</kbd></span>
+      <span class="pw ice" id="hudIce">Kelvin <kbd>↓</kbd></span>
+      <span class="gemcount"><i class="sparkicon"></i><b id="hudSparks">0/0</b></span>
+      <button class="iconbtn modebtn hidden" id="btnMode" title="One or two players">1P</button>
+      <button class="iconbtn" id="btnPause" title="Pause (Esc)">❚❚</button>
+    </div>
+  </div>
+  <div id="hint" class="hintbar hidden"></div>
+  <div id="pad"></div>
+  <div id="rotate"><div class="rot-ph"></div><p>Turn your phone sideways to play</p></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- title -->
+  <section id="title" class="screen">
+    <div class="title-wrap">
+      <p class="kicker">a co-op puzzle on a living thermal sandbox</p>
+      <h1 class="logo"><span class="ice-t">KELVIN</span><span class="amp">&amp;</span><span class="fire-t">CELSIUS</span></h1>
+      <p class="sub">Celsius heats. Kelvin chills. The world reacts.</p>
+      <div class="menu">
+        <button class="btn primary" id="btnPlay">Play</button>
+        <button class="btn" id="btnLevels">Levels</button>
+        <button class="btn" id="btnHow">How to play</button>
+      </div>
+      <p class="foot">WebGPU compute · WGSL · no engine &nbsp;—&nbsp; Titus Weng</p>
+    </div>
+  </section>
+
+  <!-- level select -->
+  <section id="select" class="screen hidden">
+    <div class="panel wide">
+      <h2>Choose a level</h2>
+      <div class="cards" id="cards"></div>
+      <div class="row"><button class="btn ghost" data-back>Back</button></div>
+    </div>
+  </section>
+
+  <!-- how to play -->
+  <section id="how" class="screen hidden">
+    <div class="panel wide">
+      <h2>How to play</h2>
+      <div class="how-grid">
+        <div class="who fire">
+          <div class="who-title">Celsius</div>
+          <div class="keys"><kbd>A</kbd><kbd>D</kbd> move &nbsp;<kbd>W</kbd> jump &nbsp;<kbd>S</kbd> heat</div>
+          <p>Melts ice, boils water into steam, keeps lava hot. Swims in lava — water puts him out.</p>
+        </div>
+        <div class="who ice">
+          <div class="who-title">Kelvin</div>
+          <div class="keys"><kbd>←</kbd><kbd>→</kbd> move &nbsp;<kbd>↑</kbd> jump &nbsp;<kbd>↓</kbd> chill</div>
+          <p>Freezes water into ice and cools lava into stone. Swims in water — lava melts her.</p>
+        </div>
+      </div>
+      <p class="touch-only touchhelp"><b>On a phone:</b> 1P mode — ◀ ▶ on the left, jump / Heat·Chill / ⇄ swap on the right. Tap <b>1P</b> in the top bar to switch to 2P and share the phone: left side is Celsius, right side is Kelvin.</p>
+      <ul class="rules">
+        <li><span class="dot ice"></span>Thick ice and cooled lava (basalt) are solid. Thin bits only hold you from above — jump up through them. Kelvin can slip through any ice.</li>
+        <li><span class="dot steam"></span>Rising steam lifts you up. Steam cools back into rain.</li>
+        <li><span class="dot fire"></span>Celsius slowly melts the ice he stands on. Keep moving.</li>
+        <li><span class="dot gem"></span>Grab the sparks if you can.</li>
+        <li><span class="dot door"></span>Reach the rift together to finish.</li>
+      </ul>
+      <p class="hint">Everything here is simulated on the GPU every frame · hold jump for a higher jump · <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>M</kbd> mute</p>
+      <div class="row"><button class="btn ghost" data-back>Back</button></div>
+    </div>
+  </section>
+
+  <!-- pause -->
+  <section id="pause" class="screen hidden dim">
+    <div class="panel">
+      <h2>Paused</h2>
+      <div class="menu">
+        <button class="btn primary" id="btnResume">Resume</button>
+        <button class="btn" id="btnRestart">Restart level</button>
+        <button class="btn" id="btnMute">Sound: on</button>
+        <button class="btn ghost" id="btnQuit">Quit to title</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- result -->
+  <section id="result" class="screen hidden dim">
+    <div class="panel">
+      <p class="kicker" id="resLevel">Level 1</p>
+      <h2>Level complete</h2>
+      <div class="rank" id="resRank">S</div>
+      <div class="stats">
+        <div><span>Time</span><b id="resTime">0:00.0</b></div>
+        <div><span>Sparks</span><b id="resGems">0 / 0</b></div>
+        <div><span>Best</span><b id="resBest">–</b></div>
+      </div>
+      <div class="menu row3">
+        <button class="btn ghost" id="btnResLevels">Levels</button>
+        <button class="btn" id="btnRetry">Retry</button>
+        <button class="btn primary" id="btnNext">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- no webgpu -->
+  <section id="nogpu" class="screen hidden">
+    <div class="panel">
+      <h2>WebGPU needed</h2>
+      <p class="msg">This game draws everything with WebGPU. Try a recent Chrome or Edge on desktop (hardware acceleration on), Chrome on Android, or Safari on iOS 26+.</p>
+      <p class="msg small" id="gpuErr"></p>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

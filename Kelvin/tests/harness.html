@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+// test harness: run a level with scripted input, no main loop. driven by playwright
+import { Game, CFG } from '../src/game.js';
+import { LEVELS } from '../src/levels.js';
+import { Renderer } from '../src/render.js';
+const r = new Renderer();
+await r.init(document.getElementById('c'));
+window.H = {
+  r, game: null,
+  load(i) { this.game = new Game(LEVELS[i]); r.simulate(this.game, 0, false); return true; },
+  // script: [[seconds, inputFire, inputIce], ...]
+  async run(script, onlyFrames = false) {
+    const g = this.game; const log = [];
+    for (const [sec, a, b] of script) {
+      const frames = Math.round(sec * 60);
+      for (let f = 0; f < frames; f++) {
+        r.simulate(g, 1 / 60, g.state === 'play');
+        await r.device.queue.onSubmittedWorkDone();
+        await new Promise(res => setTimeout(res, 0));
+        for (let k = 0; k < 2; k++) {
+          const ia = { ...a, jumpPressed: !!a.jump && f === 0 && k === 0 }, ib = { ...b, jumpPressed: !!b.jump && f === 0 && k === 0 };
+          g.step([ia, ib]);
+          for (const e of g.takeEvents()) if (e.type !== 'land' && e.type !== 'jump') log.push(e.type + (e.who !== undefined ? e.who : '') + '@' + g.time.toFixed(1));
+        }
+        if (g.state !== 'play') break;
+      }
+      log.push('seg ' + g.players.map(p => p.x.toFixed(2) + ',' + p.y.toFixed(2)).join(' '));
+      if (g.state !== 'play') break;
+    }
+    const p = g.players.map(p => [p.x.toFixed(2), p.y.toFixed(2), p.alive]);
+    return { state: g.state, time: g.time.toFixed(1), players: p, log, sparks: g.sparksGot() };
+  },
+  // higher level script: [{w:0, walk: x} | {w, jump: dir, t} | {w, act: sec, dir?} | {wait: sec} | {w, swim: dir, t}]
+  async play(steps) {
+    const g = this.game; const log = [];
+    const frame = async (inp) => {
+      r.simulate(g, 1 / 60, g.state === 'play');
+      await r.device.queue.onSubmittedWorkDone();
+      await new Promise(res => setTimeout(res, 0));
+      for (let k = 0; k < 2; k++) {
+        g.step(inp.map(x => ({ ...x, jumpPressed: !!x.jp && k === 0 })));
+        inp.forEach(x => x.jp = false);
+        for (const e of g.takeEvents()) if (!['land', 'jump', 'power', 'splash'].includes(e.type)) log.push(e.type + (e.who ?? '') + '@' + g.time.toFixed(1));
+      }
+    };
+    for (const st of steps) {
+      if (g.state !== 'play') break;
+      const w = st.w ?? 0, p = g.players[w];
+      const mk = o => { const a = [{}, {}]; a[w] = o; return a; };
+      if (st.wait) { for (let f = 0; f < st.wait * 60 && g.state === 'play'; f++) await frame([{}, {}]); }
+      else if (st.walk !== undefined) {
+        for (let f = 0; f < 360 && g.state === 'play'; f++) {
+          const d = st.walk - p.x;
+          if (Math.abs(d) < 0.08 && Math.abs(p.vx) < 0.5) break;
+          // brake early
+          const stop = Math.abs(d) < Math.abs(p.vx) * p.vx * Math.sign(p.vx) / 160 + 0.05;
+          await frame(mk(stop ? {} : { right: d > 0, left: d < 0, act: !!st.act }));
+        }
+      } else if (st.jump !== undefined) {
+        const o = { right: st.jump > 0, left: st.jump < 0, jump: true, jp: true, act: !!st.act2 };
+        for (let f = 0; f < (st.t ?? 0.5) * 60 && g.state === 'play'; f++) await frame(mk(o));
+        for (let f = 0; f < (st.act2 ? 150 : 120) && g.state === 'play' && !p.grounded; f++) await frame(mk({ right: st.jump > 0 && !st.act2, left: st.jump < 0 && !st.act2, act: !!st.act2 }));
+      } else if (st.act !== undefined) {
+        for (let f = 0; f < st.act * 60 && g.state === 'play'; f++) await frame(mk({ act: true, right: st.dir > 0, left: st.dir < 0 }));
+      } else if (st.swim !== undefined) {
+        for (let f = 0; f < (st.t ?? 1) * 60 && g.state === 'play'; f++) await frame(mk({ right: st.swim > 0, left: st.swim < 0, jump: !!st.up }));
+      }
+      log.push((st.note || 'step') + ' ' + g.players.map(q => q.x.toFixed(2) + ',' + q.y.toFixed(2)).join(' '));
+    }
+    return { state: g.state, time: g.time.toFixed(1), log, sparks: g.sparksGot() + '/' + g.sparkTotal };
+  },
+  draw(n = 3) { for (let i = 0; i < n; i++) r.frame(this.game, 1 / 60, []); return true; },
+};
+window.READY = true;
+</script>

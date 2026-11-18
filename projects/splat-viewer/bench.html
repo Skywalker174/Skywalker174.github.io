@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sort Benchmark · Splat Viewer</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body { overflow: auto; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 18px 60px; }
+    h1 { font-size: 22px; }
+    p { color: var(--mute); }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--mute); font-weight: 500; }
+    .ok { color: var(--acc); } .bad { color: #ff8a80; }
+    #run { margin-top: 10px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--acc); background: rgba(143,211,195,.14); }
+    code { color: var(--ink); }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="./" style="color:var(--acc)">← Viewer</a></p>
+  <h1>GPU radix sort vs CPU sort</h1>
+  <p>Same job the viewer does every frame: sort N 16-bit depth keys with their splat indices.
+    GPU = the WebGPU radix sort used in the viewer (4 passes × 4 bits, stable).
+    CPU = a 16-bit counting sort in JavaScript (2 passes × 8 bits), which is the usual CPU path in web splat viewers.
+    Every GPU result is checked against the CPU result.</p>
+  <p id="gpu"></p>
+  <button id="run">Run benchmark</button>
+  <table><thead><tr><th>N</th><th>GPU (ms)</th><th>CPU (ms)</th><th>Speed-up</th><th>Check</th></tr></thead><tbody id="rows"></tbody></table>
+  <p id="note"></p>
+</main>
+<script type="module">
+import { RadixSort, cpuSort16 } from './src/sort.js';
+const $ = id => document.getElementById(id);
+const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+let device, timing = false;
+
+async function init() {
+  const ad = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+  if (!ad) { $('gpu').textContent = 'WebGPU not available.'; $('run').disabled = true; return; }
+  timing = ad.features.has('timestamp-query');
+  device = await ad.requestDevice({ requiredFeatures: timing ? ['timestamp-query'] : [], requiredLimits: { maxStorageBufferBindingSize: ad.limits.maxStorageBufferBindingSize, maxBufferSize: ad.limits.maxBufferSize } });
+  const info = ad.info || {};
+  $('gpu').textContent = `Adapter: ${[info.vendor, info.architecture, info.description].filter(Boolean).join(' · ') || 'unknown'} · GPU timing: ${timing ? 'timestamp queries' : 'wall clock (includes submit overhead)'}`;
+}
+
+async function gpuTime(n, keys, vals) {
+  const S = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
+  const k = device.createBuffer({ size: n * 4, usage: S }), v = device.createBuffer({ size: n * 4, usage: S });
+  const s = new RadixSort(device, n, k, v);
+  const qs = timing ? device.createQuerySet({ type: 'timestamp', count: 2 }) : null;
+  const qr = timing ? device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }) : null;
+  const qm = timing ? device.createBuffer({ size: 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }) : null;
+  const times = [];
+  for (let it = 0; it < 12; it++) {
+    device.queue.writeBuffer(k, 0, keys); device.queue.writeBuffer(v, 0, vals);
+    await device.queue.onSubmittedWorkDone();
+    const e = device.createCommandEncoder();
+    s.encode(e, n, timing ? { querySet: qs, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } : undefined);
+    if (timing) { e.resolveQuerySet(qs, 0, 2, qr, 0); e.copyBufferToBuffer(qr, 0, qm, 0, 16); }
+    const t0 = performance.now();
+    device.queue.submit([e.finish()]);
+    await device.queue.onSubmittedWorkDone();
+    const wall = performance.now() - t0;
+    if (timing) { await qm.mapAsync(GPUMapMode.READ); const q = new BigUint64Array(qm.getMappedRange()); times.push(Number(q[1] - q[0]) / 1e6); qm.unmap(); }
+    else times.push(wall);
+  }
+  // read back once to check
+  const rv = device.createBuffer({ size: n * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const e = device.createCommandEncoder(); e.copyBufferToBuffer(v, 0, rv, 0, n * 4); device.queue.submit([e.finish()]);
+  await rv.mapAsync(GPUMapMode.READ);
+  const out = new Uint32Array(rv.getMappedRange()).slice();
+  for (const b of [k, v, rv, s.keysB, s.valsB, s.hist, s.ubuf]) b.destroy();
+  return { ms: med(times.slice(2)), out };
+}
+
+$('run').onclick = async () => {
+  $('run').disabled = true;
+  $('rows').innerHTML = '';
+  const max = Math.floor(device.limits.maxStorageBufferBindingSize / 4);
+  for (const n of [100_000, 250_000, 500_000, 1_000_000, 2_000_000, 4_000_000].filter(n => n <= max)) {
+    const keys = new Uint32Array(n), vals = new Uint32Array(n);
+    for (let i = 0; i < n; i++) { keys[i] = (Math.random() * 65535) | 0; vals[i] = i; }
+    const g = await gpuTime(n, keys, vals);
+    const ct = [];
+    let ck, cv;
+    const tk = new Uint32Array(n), tv = new Uint32Array(n);
+    for (let it = 0; it < 5; it++) {
+      ck = keys.slice(); cv = vals.slice();
+      const t0 = performance.now(); cpuSort16(ck, cv, n, tk, tv); ct.push(performance.now() - t0);
+    }
+    let bad = 0; for (let i = 0; i < n; i++) if (g.out[i] !== cv[i]) bad++;
+    const c = med(ct);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${n.toLocaleString()}</td><td>${g.ms.toFixed(2)}</td><td>${c.toFixed(2)}</td><td>${(c / g.ms).toFixed(1)}×</td><td class="${bad ? 'bad' : 'ok'}">${bad ? bad + ' wrong' : 'identical'}</td>`;
+    $('rows').appendChild(tr);
+    await new Promise(r => setTimeout(r, 30));
+  }
+  $('note').textContent = 'Median of 10 GPU runs and 5 CPU runs. CPU time is the sort only; the viewer’s CPU mode also has to compute depths and upload the order every frame.';
+  $('run').disabled = false;
+  window.BENCH_DONE = true;
+};
+init();
+</script>
+</body>
+</html>

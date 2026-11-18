@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0a0e">
+<title>Event Horizon / FIELD LAB 174</title>
+<link rel="stylesheet" href="observatory.css">
+</head>
+<body>
+<main>
+  <canvas id="view" aria-label="Rendered black hole and accretion disk" tabindex="0"></canvas>
+  <header><a href="../../#index">← FIELD LAB 174</a><span>OPTICS LAB <b>016</b></span></header>
+  <section class="identity">
+    <p class="kicker"><span></span> GRAVITATIONAL OPTICS</p>
+    <h1>Event<br>Horizon<span>.</span></h1>
+    <p class="description">A real-time light-bending study.<br>Rotate the view and trace the disk.</p>
+    <a class="method" href="README.md">Render notes ↗</a>
+  </section>
+  <section class="console" aria-label="Render controls">
+    <div class="console-head"><span>VIEW CONTROL</span><button id="reset" type="button">RESET</button></div>
+    <label>Inclination <output id="angle"></output><input id="tilt" type="range" min="6" max="58" value="16"></label>
+    <label>Light bending <output id="strength"></output><input id="lens" type="range" min="0" max="100" value="100"></label>
+    <div class="actions">
+      <button id="motion" type="button" aria-pressed="false">Pause motion</button>
+      <button id="palette" type="button" aria-pressed="false">Cool spectrum</button>
+    </div>
+  </section>
+  <footer><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><span id="status" role="status">INITIALIZING</span></footer>
+  <noscript><p class="fallback">JavaScript is required for the live renderer.</p></noscript>
+</main>
+<script type="module" src="observatory.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Splat Viewer · WebGPU Gaussian Splatting</title>
+  <meta name="description" content="A 3D Gaussian Splatting viewer written from scratch in WebGPU: compute-shader projection, GPU radix sort and instanced splat rendering.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <aside id="panel">
+    <header>
+      <div>
+        <h1>Splat Viewer</h1>
+        <p class="tag">3D Gaussian Splatting · WebGPU</p>
+      </div>
+      <button id="collapse" class="ghost" title="Hide panel">–</button>
+    </header>
+
+    <div class="body">
+      <div id="scenes" class="chips">
+        <button data-s="demo" class="on">Demo</button>
+        <button data-s="nike">Nike <small>9MB</small></button>
+        <button data-s="plush">Plush <small>9MB</small></button>
+        <button data-s="train">Train <small>33MB</small></button>
+        <button data-s="room">Room <small>51MB</small></button>
+        <button data-s="file">Open .ply / .splat</button>
+      </div>
+      <input type="file" id="file" accept=".ply,.splat" hidden>
+      <p id="status" class="status">Starting…</p>
+      <div class="progress hidden"><i id="bar"></i></div>
+
+      <div class="row"><label>Sort</label>
+        <div class="seg" id="sortMode"><button data-v="gpu" class="on">GPU radix</button><button data-v="cpu">CPU</button></div>
+      </div>
+      <div class="row hidden" id="shRow"><label>View-dependent color</label>
+        <div class="seg" id="shMode"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div>
+      </div>
+      <div class="row"><label>Splat size</label><input id="scale" type="range" min="0.2" max="1.5" step="0.01" value="1"></div>
+      <div class="row"><label>Upside down?</label><button id="flip" class="small">Flip up axis</button></div>
+
+      <div id="stats" class="stats"></div>
+      <p class="links"><a href="bench.html">Sort benchmark</a> · <a href="https://github.com/Skywalker174" target="_blank" rel="noopener">Titus Weng</a></p>
+    </div>
+  </aside>
+
+  <p class="hint">Drag to orbit · right-drag / two fingers to pan · scroll / pinch to zoom · WASD to move · double-click to reset</p>
+  <div id="dropzone">Drop a .ply or .splat file</div>
+
+  <section id="nogpu" class="hidden">
+    <div>
+      <h2>WebGPU needed</h2>
+      <p>Try a recent Chrome or Edge on desktop, Chrome on Android, or Safari on iOS 26+.</p>
+      <p class="small" id="gpuErr"></p>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "max_calls": {
+    "codex": 1,
+    "claude": 1,
+    "gemini": 1
+  },
+  "tasks": [
+    {
+      "id": "outline",
+      "provider": "gemini",
+      "prompt": "List five acceptance checks for a local CLI that exports CSV with correct quoting and preserves Unicode. Be brief.",
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "id": "implement",
+      "provider": "codex",
+      "needs": [
+        "outline"
+      ],
+      "prompt": "Draft a compact Python function that writes CSV rows using the standard library, plus one regression test. Return the draft as text."
+    },
+    {
+      "id": "review",
+      "provider": "claude",
+      "needs": [
+        "implement"
+      ],
+      "prompt": "Review the draft for correctness. Return at most three actionable findings and identify any unverified assumptions."
+    }
+  ]
+}

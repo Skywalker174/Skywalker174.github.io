@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Relay · FIELD LAB 174</title>
+<style>
+:root{color-scheme:dark;background:#14211e;color:#eaf3eb;font:16px/1.6 system-ui}
+main{max-width:44rem;margin:auto;padding:2rem 1rem 3rem}a{color:#9be9bf}
+h1{font-size:clamp(2rem,8vw,4rem);line-height:1;margin:.3em 0}
+ol,pre{background:#20352e;border:1px solid #517163;padding:1rem 1rem 1rem 2rem}
+pre{padding:1rem;overflow:auto}small{color:#a5c6b5}
+</style>
+<main>
+<a href="../../#index">← FIELD LAB 174 / Index</a>
+<p><small>SYSTEMS EXHIBIT / 015</small></p>
+<h1>Model Relay</h1>
+<p>A local Python tool that hands small tasks between AI models without copying the entire conversation into each call.</p>
+<h2>Example workflow</h2>
+<ol>
+<li>ChatGPT web drafts acceptance checks through a manual handoff.</li>
+<li>Codex drafts an implementation from the short checklist.</li>
+<li>Claude reviews the implementation. Each completed step is saved for resume.</li>
+</ol>
+<p>Gemini API and local Ollama are additional adapters. Remote calls require explicit opt-in and a call budget. Web chat uses copy and paste.</p>
+<h2>Run locally</h2>
+<p>From the repository root, use Python 3.9 or newer:</p>
+<pre><code>python projects/model-relay/relay.py --detect
+python projects/model-relay/relay.py projects/model-relay/example.json --plan</code></pre>
+<p><a href="README.md">Setup and usage ↗</a> · <a href="relay.py">Source ↗</a> · <a href="example.json">Example recipe ↗</a></p>
+</main>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { RadixSort, cpuSort16 } from '../src/sort.js';
+const ad = await navigator.gpu.requestAdapter(); const d = await ad.requestDevice();
+const out = [];
+for (const n of [1, 7, 256, 1023, 1025, 4096, 100000, 1000003]) {
+  const S = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
+  const k = d.createBuffer({ size: n * 4, usage: S }), v = d.createBuffer({ size: n * 4, usage: S });
+  const keys = new Uint32Array(n), vals = new Uint32Array(n);
+  // lots of duplicates so stability matters
+  for (let i = 0; i < n; i++) { keys[i] = (Math.random() * (n < 5000 ? 37 : 65536)) | 0; vals[i] = i; }
+  d.queue.writeBuffer(k, 0, keys); d.queue.writeBuffer(v, 0, vals);
+  const s = new RadixSort(d, n, k, v);
+  const e = d.createCommandEncoder(); s.encode(e, n);
+  const rk = d.createBuffer({ size: n * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const rv = d.createBuffer({ size: n * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  e.copyBufferToBuffer(k, 0, rk, 0, n * 4); e.copyBufferToBuffer(v, 0, rv, 0, n * 4);
+  d.queue.submit([e.finish()]);
+  await rk.mapAsync(GPUMapMode.READ); await rv.mapAsync(GPUMapMode.READ);
+  const gk = new Uint32Array(rk.getMappedRange()), gv = new Uint32Array(rv.getMappedRange());
+  const ck = keys.slice(), cv = vals.slice();
+  cpuSort16(ck, cv, n, new Uint32Array(n), new Uint32Array(n));
+  let bad = 0;
+  for (let i = 0; i < n; i++) if (gk[i] !== ck[i] || gv[i] !== cv[i]) bad++;
+  out.push(`n=${n} mismatches=${bad}`);
+}
+window.RESULT = out.join("\n");
+document.body.innerText = window.RESULT;
+</script>

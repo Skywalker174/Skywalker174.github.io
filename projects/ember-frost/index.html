@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ember &amp; Frost — WebGPU co-op puzzle platformer</title>
+<link rel="icon" href="../../assets/field-lab/favicon.svg">
+<style>
+  html, body { margin: 0; height: 100%; background: #080b0c; color: #e9e4d2; overflow: hidden;
+    font: 14px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  body.dead #stage { filter: saturate(.4) brightness(.8); transition: filter .2s; }
+  .bar { position: fixed; left: 0; right: 0; display: flex; gap: 12px; align-items: center; padding: 10px 14px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+  .top { top: env(safe-area-inset-top, 0); justify-content: space-between; }
+  .bottom { bottom: env(safe-area-inset-bottom, 0); justify-content: center; text-align: center; color: #b9c2b5; }
+  .bar a, .bar button { pointer-events: auto; }
+  a { color: #8fd8c4; text-decoration: none; }
+  #level { font-weight: 700; letter-spacing: .04em; }
+  button { font: inherit; color: inherit; background: rgba(233, 228, 210, .12); border: 1px solid rgba(233, 228, 210, .35); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+  #pad { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 34px); display: none; justify-content: space-between; padding: 0 14px; pointer-events: none; }
+  #pad div { display: flex; gap: 10px; }
+  #pad button { pointer-events: auto; min-width: 60px; height: 60px; font-size: 18px; border-radius: 16px; background: rgba(233, 228, 210, .16); }
+  #swap[data-who="0"] { border-color: #ff8a3c; color: #ffb27a; }
+  #swap[data-who="1"] { border-color: #66bdff; color: #a8d8ff; }
+  @media (pointer: coarse) { #pad { display: flex; } .keys { display: none; } }
+  .rotate { display: none; }
+  @media (pointer: coarse) and (orientation: portrait) { .rotate { display: inline; } }
+  #overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 8, 9, .72); }
+  #overlay[hidden] { display: none; }
+  #overlay > div { text-align: center; padding: 24px; max-width: 420px; }
+  #overlay h1 { font-size: 22px; margin: 0 0 8px; }
+  #overlay-button { margin-top: 14px; padding: 10px 20px; font-size: 15px; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="bar top">
+  <span><a href="../../#index" title="Back to the index">← Ember &amp; Frost</a> &nbsp;<span id="level"></span></span>
+  <span><span id="stats"></span> &nbsp;<button id="restart" type="button">Restart</button></span>
+</div>
+<div class="bar bottom"><span><span id="hint"></span><span class="rotate"><br>Rotate your phone for a larger view.</span><span class="keys"><br>Ember: arrow keys · Frost: W A D · R restarts</span></span></div>
+<div id="pad">
+  <div><button id="left" type="button" aria-label="Move left">◀</button><button id="right" type="button" aria-label="Move right">▶</button></div>
+  <div><button id="swap" type="button" aria-label="Switch character"></button><button id="jump" type="button" aria-label="Jump">▲</button></div>
+</div>
+<div id="overlay" hidden><div>
+  <h1 id="overlay-title"></h1>
+  <p id="overlay-text"></p>
+  <button id="overlay-button" type="button"></button>
+</div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Queue · FIELD LAB 174</title>
+<style>
+:root{color-scheme:dark;background:#14211e;color:#eaf3eb;font:16px/1.55 system-ui}
+body{margin:0} main{max-width:66rem;margin:auto;padding:2rem 1rem 3rem}
+a{color:#9be9bf} h1{font-size:clamp(2rem,7vw,4rem);margin:.25em 0;line-height:1}
+.eyebrow,legend,th{color:#a5c6b5} fieldset{display:flex;flex-wrap:wrap;gap:1rem;border:1px solid #517163;margin:1.5rem 0;padding:1rem}
+label{display:grid;gap:.25rem} select,input{font:inherit;background:#20352e;color:inherit;border:1px solid #658578;padding:.35rem}
+.results{overflow:auto} table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem;border-bottom:1px solid #42594e} figure{margin:1.5rem 0} svg{width:100%;height:auto;display:block;background:#1c2c27}
+.fixed{color:#ffb990}.continuous{color:#8aefbd} details{margin-top:1rem} summary{cursor:pointer}
+</style>
+<main>
+<a href="../../#index">← FIELD LAB 174 / Index</a>
+<p class="eyebrow">SYSTEMS EXHIBIT / 014</p>
+<h1>Token Queue</h1>
+<p>Compare fixed and continuous batching under the same simulated inference workload. Change the traffic and cache budget to see when replacing finished requests helps.</p>
+<fieldset>
+<legend>Workload controls</legend>
+<label>Traffic<select id="traffic"><option value="mixed">Staggered arrivals</option><option value="burst">Four bursts</option></select></label>
+<label>Seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="174"></label>
+<label>Batch slots<select id="slots"><option>4</option><option selected>8</option><option>16</option></select></label>
+<label>Cache budget (token slots)<select id="cache"><option>128</option><option selected>384</option><option>768</option></select></label>
+</fieldset>
+<p id="summary" role="status"></p>
+<div class="results"><table>
+<thead><tr><th scope="col">Metric</th><th scope="col">Fixed</th><th scope="col">Continuous</th></tr></thead>
+<tbody id="metrics"></tbody>
+</table></div>
+<figure>
+<figcaption>Waiting requests over time · <span class="fixed">Fixed</span> / <span class="continuous">Continuous</span></figcaption>
+<svg id="chart" viewBox="0 0 800 224" role="img" aria-label="Queue depth over simulated time"></svg>
+</figure>
+<details open><summary>What this model measures</summary>
+<p>Both schedulers admit requests in arrival order and reserve prompt plus maximum output token slots at admission. Fixed batching waits for the entire active batch to finish before admitting more requests. Continuous batching can refill freed slots each tick. Each request spends one tick in prefill and then produces one token per tick. A tick has no real-time conversion; this model does not run an LLM or predict GPU performance.</p>
+<p><a href="README.md">Model and reproduction notes ↗</a> · <a href="scheduler.mjs">Scheduler source ↗</a></p>
+</details>
+<noscript><p>Enable JavaScript to run the simulation.</p></noscript>
+</main>
+<script type="module">
+import { workload, simulate } from './scheduler.mjs';
+const $ = id => document.getElementById(id);
+function run() {
+  if (!$('seed').checkValidity() || $('seed').value === '') return;
+  const jobs = workload(Number($('seed').value), $('traffic').value);
+  const settings = { slots: Number($('slots').value), capacity: Number($('cache').value) };
+  const a = simulate(jobs, { ...settings, policy: 'fixed' });
+  const b = simulate(jobs, settings);
+  $('summary').textContent = jobs.length + ' requests · ' + a.tokens + ' output tokens per run · simulated time';
+  const rows = [
+    ['Output tokens / tick', a.throughput.toFixed(2), b.throughput.toFixed(2)],
+    ['p95 time to first token (ticks)', a.ttft, b.ttft],
+    ['p95 end-to-end latency (ticks)', a.latency, b.latency],
+    ['Elapsed time (ticks)', a.elapsed, b.elapsed],
+    ['Peak reserved cache (token slots)', a.peak, b.peak]
+  ];
+  $('metrics').innerHTML = rows.map(([name, x, y]) =>
+    '<tr><th scope="row">' + name + '</th><td>' + x + '</td><td>' + y + '</td></tr>').join('');
+  const start = jobs[0].at;
+  const xmax = Math.max(a.elapsed, b.elapsed);
+  const ymax = Math.max(1, ...a.trace.map(p => p.queued), ...b.trace.map(p => p.queued));
+  const line = (result, color, dash) => {
+    const points = result.trace.slice(start).map(p =>
+      (42 + (p.tick - start) * 738 / xmax).toFixed(1) + ',' + (184 - p.queued * 160 / ymax).toFixed(1));
+    points.push((42 + result.elapsed * 738 / xmax).toFixed(1) + ',184');
+    return '<polyline fill="none" stroke="' + color + '" stroke-width="2" stroke-dasharray="' + dash + '" points="' + points.join(' ') + '"/>';
+  };
+  $('chart').innerHTML = '<path d="M42 24V184H780" fill="none" stroke="#799687"/>' +
+    '<g fill="#dce9df" font-size="16"><text x="6" y="29">' + ymax + '</text><text x="18" y="188">0</text><text x="42" y="211">0</text><text x="780" y="211" text-anchor="end">' + xmax + ' ticks</text></g>' +
+    line(a, '#ffb990', '6 4') + line(b, '#8aefbd', 'none');
+  $('chart').setAttribute('aria-label', 'Waiting requests over ' + xmax + ' ticks. Peak waiting: fixed ' +
+    Math.max(...a.trace.map(p => p.queued)) + ', continuous ' + Math.max(...b.trace.map(p => p.queued)) + '.');
+}
+for (const id of ['seed', 'traffic', 'slots', 'cache']) $(id).addEventListener('change', run);
+run();
+</script>
+</html>

@@ -1,3 +1,4 @@
+import { translate } from './locale.js';
 import * as THREE from './vendor/three.module.min.js';
 
 import {
@@ -50,13 +51,13 @@ export function createRoom({
     );
 
   let quality = 'auto';
-  // Keep native sharpness (up to DPR 2) on phones; auto quality does not blur it.
-  const autoDprFloor = Math.min(devicePixelRatio, handheld ? 2 : 1.25);
+  // Phones: no MSAA, DPR capped at 1.75; auto quality may drop to 1 if frames stay slow.
+  const autoDprFloor = Math.min(devicePixelRatio, handheld ? 1 : 1.25);
 
   let dpr =
     Math.min(
       devicePixelRatio,
-      handheld ? 2 : weak ? 1.25 : 1.5
+      handheld ? (weak ? 1.25 : 1.75) : weak ? 1.25 : 1.5
     );
 
 
@@ -71,7 +72,7 @@ export function createRoom({
 
   const renderer =
     new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !handheld,
       powerPreference: 'low-power'
     });
 
@@ -2484,6 +2485,7 @@ export function createRoom({
   const sealCream = '#f6f1e5';
   // Smoothly joined implicit volumes are meshed once, at room creation.
   // This produces one closed skin for the head, belly, four fins and tail root.
+  const SEAL_HEAD_Y = .47, SEAL_HEAD_Z = .37;
   function makeSealSkin() {
     const ellipsoid = (x, y, z, cx, cy, cz, rx, ry, rz) =>
       (Math.hypot((x - cx) / rx, (y - cy) / ry, (z - cz) / rz) - 1)
@@ -2493,19 +2495,22 @@ export function createRoom({
       return Math.min(a, b) - h * h * radius * .25;
     };
     function field(x, y, z) {
-      let d = ellipsoid(x, y, z, 0, .25, -.16, .365, .245, .55);
-      d = join(d, ellipsoid(x, y, z, 0, .435, .12, .29, .245, .31), .13);
-      d = join(d, ellipsoid(x, y, z, 0, .700, .24, .39, .355, .35), .13);
+      // Low, full pup silhouette: a plump body, a round head resting just
+      // above the shoulders (no visible neck), and a rump that tapers to the tail.
+      let d = ellipsoid(x, y, z, 0, .275, -.17, .41, .275, .53);
+      d = join(d, ellipsoid(x, y, z, 0, .33, .17, .37, .29, .30), .14);
+      d = join(d, ellipsoid(x, y, z, 0, SEAL_HEAD_Y, SEAL_HEAD_Z, .39, .355, .35), .15);
+      d = join(d, ellipsoid(x, y, z, 0, .19, -.56, .25, .15, .30), .12);
       for (const side of [-1, 1]) {
-        const dx = x - side * .365, dz = z - .205;
+        const dx = x - side * .39, dz = z - .19;
         const u = dx * .86 - side * dz * .51;
         const v = side * dx * .51 + dz * .86;
         d = join(d, ellipsoid(u, y, v, 0, .091, 0, .135, .070, .235), .09);
       }
-      d = join(d, ellipsoid(x, y, z, 0, .115, -.68, .14, .073, .30), .09);
+      d = join(d, ellipsoid(x, y, z, 0, .12, -.72, .15, .08, .28), .10);
       for (const side of [-1, 1]) {
-        d = join(d, ellipsoid(x, y, z, side * .092, .095, -.96,
-          .135, .048, .18), .055);
+        d = join(d, ellipsoid(x, y, z, side * .105, .09, -.97,
+          .13, .048, .17), .06);
       }
       return d;
     }
@@ -2586,7 +2591,7 @@ export function createRoom({
   const coatNormals = sealCoatGeometry.attributes.normal;
   sealPart(torso, sealCoatGeometry, 0, 0, 0, 1, 1, 1, sealWhite);
   const sealHead = new THREE.Group();
-  sealHead.position.set(0, .685, .24);
+  sealHead.position.set(0, SEAL_HEAD_Y - .015, SEAL_HEAD_Z);
   torso.add(sealHead);
   const coatBase = new Float32Array(coatPositions.array);
   const coatBaseNormals = new Float32Array(coatNormals.array);
@@ -2707,16 +2712,21 @@ export function createRoom({
   function sealJoint(x, y, z) {
     const joint = new THREE.Group(); joint.position.set(x, y, z); torso.add(joint); return joint;
   }
-  const armL = sealJoint(-.26, .12, .10), armR = sealJoint(.26, .12, .10);
+  const armL = sealJoint(-.29, .12, .09), armR = sealJoint(.29, .12, .09);
   const legL = sealJoint(-.055, .095, -.82), legR = sealJoint(.055, .095, -.82);
   const sealRig = [sealHead, armL, armR, legL, legR].map((node, jointIndex) => {
     const weights = new Float32Array(coatPositions.count);
     for (let i = 0; i < weights.length; i++) {
       const x = coatBase[i * 3], y = coatBase[i * 3 + 1], z = coatBase[i * 3 + 2];
-      if (jointIndex === 0) weights[i] = THREE.MathUtils.smoothstep(y, .395, .625);
+      if (jointIndex === 0) {
+        // Head weight falls off with distance from the head volume, so the
+        // chest and flippers stay planted when the head turns.
+        const reach = Math.hypot(x / .39, (y - SEAL_HEAD_Y) / .355, (z - SEAL_HEAD_Z) / .35);
+        weights[i] = 1 - THREE.MathUtils.smoothstep(reach, .95, 1.3);
+      }
       else if (jointIndex < 3) {
         const side = jointIndex === 1 ? -1 : 1;
-        weights[i] = THREE.MathUtils.smoothstep(side * x, .235, .44)
+        weights[i] = THREE.MathUtils.smoothstep(side * x, .27, .47)
           * (1 - THREE.MathUtils.smoothstep(y, .15, .28))
           * THREE.MathUtils.smoothstep(z, -.08, .10);
       } else {
@@ -3439,6 +3449,7 @@ export function createRoom({
     );
 
   dust.visible =
+    !handheld &&
     !weak &&
     !reduced;
 
@@ -3611,10 +3622,10 @@ export function createRoom({
   sc.font = 'bold 52px sans-serif';
   sc.fillText('→', 74, 125);
   sc.font = 'bold 20px monospace';
-  sc.fillText('PULL', 74, 164);
+  sc.fillText(translate('PULL'), 74, 164);
   sc.fillStyle = '#394f45';
   sc.font = 'bold 56px monospace';
-  sc.fillText("TITUS'S ROOM", 443, 110);
+  sc.fillText(translate("TITUS'S ROOM"), 443, 110);
   sc.font = '22px monospace';
   sc.fillText('FIELD LAB 174', 443, 157);
   sc.font = 'bold 23px monospace';
@@ -3880,6 +3891,8 @@ export function createRoom({
   }
 
 
+  // Start turned toward the default camera so the face reads at first glance.
+  const SEAL_START_YAW = 1.25;
   function reset() {
     robot.position.set(
       .1,
@@ -3889,7 +3902,7 @@ export function createRoom({
 
     robot.rotation.set(
       0,
-      Math.PI,
+      SEAL_START_YAW,
       0
     );
 
@@ -3920,8 +3933,8 @@ export function createRoom({
       Math.min(
         devicePixelRatio,
         mode === 'light'
-          ? handheld ? 2 : 1
-          : handheld ? 2 : weak ? 1.25 : 1.5
+          ? handheld ? 1.25 : 1
+          : handheld ? (weak ? 1.25 : 1.75) : weak ? 1.25 : 1.5
       );
 
     renderer.setPixelRatio(
@@ -3930,6 +3943,7 @@ export function createRoom({
 
     dust.visible =
       mode !== 'light' &&
+      !handheld &&
       !weak &&
       !reduced;
 

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070e">
+<title>Stellar Atlas · Field Lab 174</title>
+<meta name="description" content="Fly from the Milky Way into the Solar System and down to a live, real-time Earth.">
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Interactive 3D space atlas"></canvas>
+<div id="labels" aria-label="Objects in view"></div>
+<div id="dip" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../../#index">← FIELD LAB 174</a>
+  <nav class="crumbs" aria-label="Scale">
+    <button type="button" data-stage="0" aria-current="true">Galaxy</button>
+    <i>›</i>
+    <button type="button" data-stage="1">Solar System</button>
+    <i>›</i>
+    <button type="button" data-stage="2">Earth</button>
+  </nav>
+  <button type="button" id="orbit" class="icon" aria-pressed="true" title="Auto-rotate view">⟳</button>
+</header>
+
+<aside class="card" id="card">
+  <button type="button" id="fold" class="fold" aria-label="Show or hide details">–</button>
+  <small id="chapter">01 / GALACTIC SCALE</small>
+  <h1 id="title">Milky Way</h1>
+  <p id="desc"></p>
+  <dl id="facts"></dl>
+  <div class="actions">
+    <button type="button" id="back-up" hidden></button>
+    <button type="button" id="go" class="primary"></button>
+  </div>
+  <p id="fallback" role="status" hidden>WebGL is unavailable. The live atlas needs a WebGL 2 capable browser.</p>
+</aside>
+
+<div class="zoom" aria-label="Zoom">
+  <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+  <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+</div>
+
+<section class="dock" id="dock" hidden aria-label="Time">
+  <div class="when">
+    <span id="mode">LIVE</span>
+    <time id="clock"></time>
+  </div>
+  <div class="play">
+    <button type="button" id="reverse" aria-label="Play time backward" aria-pressed="false">◀</button>
+    <button type="button" id="pause" aria-label="Pause time" aria-pressed="false">❚❚</button>
+    <button type="button" id="forward" aria-label="Play time forward" aria-pressed="false">▶</button>
+  </div>
+  <div class="speeds" id="speeds" role="group" aria-label="Time speed">
+    <button type="button" data-speed="3600">1 h/s</button>
+    <button type="button" data-speed="86400">1 d/s</button>
+    <button type="button" data-speed="864000">10 d/s</button>
+    <button type="button" data-speed="8640000">100 d/s</button>
+    <button type="button" data-speed="31557600">1 yr/s</button>
+    <button type="button" data-speed="315576000">10 yr/s</button>
+  </div>
+  <select id="speed-pick" aria-label="Time speed">
+    <option value="3600">1 h/s</option><option value="86400">1 d/s</option><option value="864000">10 d/s</option>
+    <option value="8640000">100 d/s</option><option value="31557600">1 yr/s</option><option value="315576000">10 yr/s</option>
+  </select>
+  <button type="button" id="now" class="now" aria-pressed="true">Now</button>
+</section>
+
+<p class="help" id="help">Drag to look around · scroll or pinch to travel · click a label</p>
+
+<script type="module" src="atlas.js"></script>
+</body>
+</html>

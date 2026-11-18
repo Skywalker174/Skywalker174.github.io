@@ -31,13 +31,13 @@ Run `node --test tests/*.test.mjs` for movement, proximity and peel-lock checks.
 
 ## Rendering budget
 
-The room uses instanced static geometry, a shared sign atlas, simple flat Lambert materials and five instanced unlit crystals. One hemisphere light and one directional light illuminate the scene. There are no dynamic shadows, post-processing passes, model downloads, remote fonts or CDNs. A small graphics experiment screen updates at 6 Hz. The unified Projects monitor contains Fire & Water, WebGPU Learning Projects and Virtual Art Gallery. A text selector switches one active project view, with no demo loaded at startup.
+The room uses instanced static geometry, a shared sign atlas, simple flat Lambert materials and five instanced unlit crystals. One hemisphere light and one directional light illuminate the scene. On phones the renderer skips MSAA, caps DPR at 1.75 (auto quality can drop it to 1) and hides the dust particles. There are no dynamic shadows, post-processing passes, model downloads, remote fonts or CDNs. A small graphics experiment screen updates at 6 Hz. The unified Projects monitor contains Kelvin & Celsius, WebGPU Learning Projects and Virtual Art Gallery. A text selector switches one active project view, with no demo loaded at startup.
 
 DPR is capped at 1.5 on desktop and 1 on touch / weaker devices. Automatic quality reduces DPR toward 0.8 when sustained frame times exceed the budget. Light mode is available in Index. Rendering pauses behind the menu/index, hidden tabs and settled exhibit shots. Reduced motion simplifies the camera reveal and removes character / dust motion. Manual peeling still follows input and never bypasses the seal lock. Crystal markers retain slow, small bobbing and brightness changes so their interaction cue stays visible.
 
 Visual and structural references: Henry Heffernan, Messenger by Abeto and Bruno Simon. All room, character, marker and package geometry is original.
 
-Existing WebGPU experiments, Sign2Sign links, PDFs and robot video remain available. Hardware and systems descriptions use verified existing content; no unprovided ESP32, FPGA or networking projects are claimed. Columbia education is listed as M.S. Computer Engineering, Columbia University · 2028, and B.S. Computer Science & Engineering, Bucknell University · 2026.
+Existing WebGPU experiments, Sign2Sign links, PDFs and robot video remain available. Hardware and systems descriptions use verified existing content; no unprovided ESP32, FPGA or networking projects are claimed. Columbia education is listed as M.S. Computer Engineering, Columbia University · expected December 2027, and B.S. Computer Science & Engineering, Bucknell University · 2026.
 
 Interaction zones follow each object's reachable side. Prompt hysteresis avoids flickering between adjacent objects. Crystal tap targets stay at least 48 by 62 CSS pixels on touch screens, independent of render resolution.
 

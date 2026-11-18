@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sample Run 174 — two-player WebGPU puzzle</title>
+<link rel="icon" href="../../assets/field-lab/favicon.svg">
+<style>
+  html, body { margin: 0; height: 100%; background: #344b4a; color: #f5efda; overflow: hidden;
+    font: 14px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  body.lost #stage { filter: saturate(.3) brightness(.85); transition: filter .2s; }
+  .bar { position: fixed; left: 0; right: 0; display: flex; gap: 12px; align-items: center; padding: 8px 14px; pointer-events: none; background: rgba(52, 75, 74, .82); }
+  .top { top: 0; padding-top: calc(8px + env(safe-area-inset-top, 0px)); justify-content: space-between; }
+  .bottom { bottom: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); justify-content: center; text-align: center; color: #d9e0cf; }
+  .bar a, .bar button { pointer-events: auto; }
+  a { color: #8fe9cf; text-decoration: none; }
+  #level { font-weight: 700; letter-spacing: .04em; }
+  button { font: inherit; color: inherit; background: rgba(245, 239, 218, .14); border: 1px solid rgba(245, 239, 218, .4); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+  #pad { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 44px); display: none; justify-content: space-between; align-items: flex-end; padding: 0 14px; pointer-events: none; }
+  #pad > div { display: grid; gap: 8px; }
+  #dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 54px); }
+  #actions { grid-template-columns: repeat(2, 72px); }
+  #pad button { pointer-events: auto; height: 54px; font-size: 16px; border-radius: 14px; background: rgba(52, 75, 74, .78); }
+  #up { grid-column: 2; } #left { grid-column: 1; grid-row: 2; } #down { grid-column: 2; grid-row: 2; } #right { grid-column: 3; grid-row: 2; }
+  #swap { border-color: #49e6ba; color: #8fe9cf; }
+  .rotate { display: none; }
+  @media (pointer: coarse) { #pad { display: flex; } .keys { display: none; } }
+  @media (pointer: coarse) and (orientation: portrait) { .rotate { display: inline; } }
+  #overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(30, 44, 44, .8); }
+  #overlay[hidden] { display: none; }
+  #overlay > div { text-align: center; padding: 24px; max-width: 420px; }
+  #overlay h1 { font-size: 22px; margin: 0 0 8px; }
+  #overlay-button { margin-top: 14px; padding: 10px 20px; font-size: 15px; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="bar top">
+  <span><a href="../../#index" title="Back to the index">← Sample Run 174</a> &nbsp;<span id="level"></span></span>
+  <span><span id="stats"></span> &nbsp;<button id="restart" type="button">Restart</button></span>
+</div>
+<div class="bar bottom"><span><span id="hint"></span><span class="keys"><br>Seal: A D to move, W to jump · Drone: arrow keys to fly, Space to fold or unfold · R restarts</span><span class="rotate"><br>Rotate your phone for a larger view.</span></span></div>
+<div id="pad">
+  <div id="dpad">
+    <button id="up" type="button" aria-label="Up">▲</button>
+    <button id="left" type="button" aria-label="Left">◀</button>
+    <button id="down" type="button" aria-label="Down">▼</button>
+    <button id="right" type="button" aria-label="Right">▶</button>
+  </div>
+  <div id="actions">
+    <button id="swap" type="button" aria-label="Switch between seal and drone"></button>
+    <button id="act" type="button" aria-label="Action"></button>
+  </div>
+</div>
+<div id="overlay" hidden><div>
+  <h1 id="overlay-title"></h1>
+  <p id="overlay-text"></p>
+  <button id="overlay-button" type="button"></button>
+</div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

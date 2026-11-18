@@ -25,6 +25,10 @@
             margin-bottom: 15px;
             text-align: right;
         }
+        /* phones can't show a pdf inside an iframe, so they get a picture of the page */
+        .resume-image { display: none; }
+        .resume-image img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+        .resume-image span { display: block; margin-top: 10px; text-align: center; font-size: .9rem; opacity: .75; }
         @media (max-width: 768px) {
             .resume-container {
                 min-height: auto;
@@ -32,10 +36,8 @@
                 margin-top: 10px;
                 padding: 15px;
             }
-            .resume-viewer {
-                height: 70vh;
-                min-height: 500px;
-            }
+            .resume-viewer { display: none; }
+            .resume-image { display: block; text-decoration: none; color: inherit; }
             .download-bar {
                 text-align: center;
                 margin-bottom: 15px;
@@ -71,22 +73,50 @@
         <section class="tab-content active" style="padding-top: 14vh; max-width: 1000px; margin: 0 auto; width: 100%;">
             <div class="section-inner glass-card resume-container">
                 <div class="download-bar">
-                    <a href="../resume.pdf" download class="t-link" style="font-weight: 600; text-decoration: none;">
-                        Download PDF ↓
-                    </a>
+                    <label for="version" id="version-label">Resume language</label>
+                    <select id="version"><option value="en">English</option><option value="zh">中文</option></select>
+                    <a id="download" href="../resume.pdf" download class="t-link">Download PDF ↓</a>
                 </div>
-                
-                <iframe 
-                    src="../resume.pdf#view=FitH" 
-                    class="resume-viewer"
-                    title="Titus Weng Resume">
-                    <p>Your browser does not support PDFs. 
-                       <a href="../resume.pdf">Download instead</a>.
-                    </p>
-                </iframe>
+                <iframe class="resume-viewer" title="Titus Weng Resume"></iframe>
+                <a class="resume-image" id="preview-link" href="../resume.pdf" target="_blank" rel="noopener">
+                    <img id="preview" src="en.png" alt="Titus Weng resume, page 1" width="1445" height="1870">
+                    <span id="preview-hint">Tap to open the PDF</span>
+                </a>
+                <noscript><a href="../resume.pdf">English PDF</a> · <a href="zh.pdf">中文 PDF</a></noscript>
             </div>
         </section>
     </main>
 
-<footer class="legacy-footer"><a href="../#index">Index View ↗</a><a href="https://github.com/Skywalker174">GitHub ↗</a><a href="https://linkedin.com/in/titus-weng">LinkedIn ↗</a><a href="mailto:TiduoWeng@gmail.com">Email ↗</a></footer></body>
+<footer class="legacy-footer"><a href="../#index">Index View ↗</a><a href="https://github.com/Skywalker174">GitHub ↗</a><a href="https://linkedin.com/in/titus-weng">LinkedIn ↗</a><a href="mailto:TiduoWeng@gmail.com">Email ↗</a></footer><script type="module">
+import { chinese } from '../assets/field-lab/language.js';
+const version = document.querySelector('#version');
+const viewer = document.querySelector('iframe');
+const download = document.querySelector('#download');
+const small = matchMedia('(max-width: 768px)');
+function display() {
+    const url = version.value === 'zh' ? 'zh.pdf' : '../resume.pdf';
+    // only load the embedded pdf where it can actually be shown
+    if (!small.matches) viewer.src = url + '#view=FitH';
+    document.querySelector('#preview').src = version.value === 'zh' ? 'zh.png' : 'en.png';
+    document.querySelector('#preview-link').href = url;
+    viewer.title = version.value === 'zh' ? '翁提多中文简历' : 'Titus Weng Resume';
+    download.href = url;
+}
+version.value = chinese ? 'zh' : 'en';
+if (chinese) {
+    document.documentElement.lang = 'zh-CN';
+    document.title = '简历 | 翁提多';
+    document.querySelector('#version-label').textContent = '简历语言';
+    download.textContent = '下载 PDF ↓';
+    document.querySelector('#preview-hint').textContent = '点击查看 PDF 原文件';
+    document.querySelectorAll('.nav-item').forEach((item, index) => {
+        item.textContent = ['房间', '关于我', '项目索引', '简历'][index];
+    });
+    document.querySelector('.legacy-footer a').textContent = '项目索引 ↗';
+    document.querySelector('.legacy-footer a:last-child').textContent = '邮箱 ↗';
+}
+version.addEventListener('change', display);
+small.addEventListener('change', display);
+display();
+</script></body>
 </html>
