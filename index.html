@@ -3,16 +3,85 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#dfdacb">
 <meta name="description" content="FIELD LAB 174. Titus Weng's interactive personal room: computer vision, graphics, systems, and hardware.">
-<title>Titus’s Room / FIELD LAB 174</title><link rel="icon" href="assets/field-lab/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/field-lab/lab.css">
-<noscript><style>#world-view,.corner-menu{display:none!important}#index-view[hidden]{display:block!important}body{overflow:auto!important}</style></noscript>
+<title>Titus Weng</title><link rel="icon" href="assets/field-lab/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/field-lab/lab.css">
+<link rel="stylesheet" href="assets/field-lab/desktop.css">
+<noscript><style>#flat-view,.index-modes,.index-settings{display:none!important}#index-view[hidden]{display:block!important}</style></noscript>
 </head>
-<body data-view="world" data-stage="sealed">
+<body data-view="flat" data-stage="sealed">
 <a class="skip-link" href="#index">Open accessible project index</a>
 <div class="world-signature" aria-label="Field Lab 174, Titus Weng">TITUS’S ROOM<span>FIELD LAB 174</span></div>
-<div class="corner-menu"><button id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel">☰</button><nav id="menu-panel" aria-label="Site menu" hidden><a href="#index">Index</a><button data-exhibit="about">About</button><a href="resume/" target="_blank" rel="noopener">Resume ↗</a></nav></div>
+<div class="corner-menu"><button id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel">☰</button><nav id="menu-panel" aria-label="Site menu" hidden><a href="#home">Home</a><a href="#index">Index</a><button data-exhibit="about">About</button><a href="resume/" target="_blank" rel="noopener">Resume ↗</a></nav></div>
 
 <main>
-<section id="world-view" aria-label="Titus’s personal room">
+<section id="flat-view" aria-label="Home">
+<nav class="top-nav"><div class="nav-links"><a class="nav-item active" aria-current="page" data-zh="首页" href="#home">Home</a>
+<a class="nav-item" data-zh="项目" href="projects/">Projects</a>
+<a class="nav-item" data-zh="关于我" href="bio/">About</a>
+<a class="nav-item" data-zh="简历" href="resume/">Resume</a>
+<a class="nav-item" data-zh="索引" href="#index">Index</a>
+<a id="language-switch" href="?lang=zh" lang="zh-CN">中文</a></div></nav>
+<div class="folio">
+<header>
+  <div class="wrap intro">
+    <h1>Titus Weng</h1>
+    <p>I studied computer science and engineering at Bucknell and now study computer engineering at Columbia. My projects span hand sign recognition, real-time graphics and simulation.</p>
+    <a class="enter-world" href="#explore">Enter 3D</a>
+    <aside id="room-invite" hidden>
+    <div><a href="#explore">Enter 3D</a><button>View work</button></div>
+  </aside>
+
+  </div>
+</header>
+<article class="chapter research" tabindex="-1">
+ <div class="wrap split">
+  <div class="copy"><small>SVR 2024</small><h2><button data-exhibit="vision">Sign2Sign</button></h2>
+   <p>Sign2Sign uses a webcam to recognize numbers signed by hand. The paper won second place at the SVR undergraduate symposium.</p>
+   <nav><a href="https://websign2sign.web.app/">Demo</a><a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447">Paper</a><a href="Sign2Signproject.pdf">Poster</a></nav>
+  </div>
+  <svg class="hand" viewBox="0 0 500 450" aria-hidden="true">
+   <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".9" fill="#c6cbc7"/></pattern></defs>
+   <rect width="500" height="450" fill="url(#dots)"/>
+   <path d="M65 98V55H108 M392 55H435V98 M435 352V395H392 M108 395H65V352" fill="none" stroke="#88938e"/>
+   <g class="skeleton" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+    <path d="M251 376L193 321 156 281 118 256 93 225 M251 376L200 221 182 161 172 116 165 76 M200 221L249 204 251 135 252 89 254 46 M249 204L298 212 318 151 330 112 342 76 M298 212L341 236 371 201 391 174 406 149 M341 236L251 376"/>
+   </g>
+<circle cx="251" cy="376" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="193" cy="321" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="156" cy="281" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="118" cy="256" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="93" cy="225" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="200" cy="221" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="182" cy="161" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="172" cy="116" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="165" cy="76" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="249" cy="204" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="251" cy="135" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="252" cy="89" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="254" cy="46" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="298" cy="212" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="318" cy="151" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="330" cy="112" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="342" cy="76" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="341" cy="236" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="371" cy="201" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="391" cy="174" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="406" cy="149" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/></svg>
+ </div>
+</article>
+<section class="wrap studies"><h2>Projects</h2>
+  <a class="study-row" href="projects/splat-viewer/">
+    <img loading="lazy" src="projects/media/splat.jpg" alt="">
+    <div><h3>Splat Viewer</h3><p>Real-time 3D Gaussian splatting in WebGPU.</p></div>
+  </a>
+  <a class="study-row" href="projects/softraster/">
+    <img loading="lazy" src="projects/media/softraster.jpg" alt="">
+    <div><h3>Software Rasterizer</h3><p>Triangle rasterization on the CPU in C++.</p></div>
+  </a>
+  <a class="study-row" href="Kelvin/">
+    <img loading="lazy" src="projects/media/kelvin.jpg" alt="">
+    <div><h3>Kelvin &amp; Celsius</h3><p>A two-player puzzle game with heat transfer and phase changes.</p></div>
+  </a>
+  <a class="study-row" href="projects/stellar-atlas/">
+    <img loading="lazy" src="projects/media/atlas.jpg" alt="">
+    <div><h3>Stellar Atlas</h3><p>Explore the galaxy and planetary orbits in WebGL.</p></div>
+  </a>
+  <a class="study-row" href="cart.mp4">
+    <img loading="lazy" src="assets/field-lab/robot-frame.jpg" alt="">
+    <div><h3>Line-tracking robot</h3><p>An autonomous cart follows a marked path and stops at designated positions.</p></div>
+  </a>
+</section>
+<footer class="wrap end">
+ <nav class="desk-dock"><a href="projects/">All projects</a><button data-exhibit="graphics">WebGPU Learning Projects</button><button data-exhibit="work">Work / notes</button></nav>
+ <h2>Titus Weng</h2>  <div class="study">
+    <p>M.S. Computer Engineering, Columbia University · expected December 2027</p>
+    <p>B.S. Computer Science &amp; Engineering, Bucknell University · 2026</p>
+  </div>
+  <nav class="social"><a href="https://github.com/Skywalker174">GitHub ↗</a><a href="https://linkedin.com/in/titus-weng">LinkedIn ↗</a><a href="mailto:TiduoWeng@gmail.com">Email ↗</a><button data-exhibit="contact">Contact</button><a href="resume/">Resume ↗</a></nav>
+</footer>
+</div>
+</section>
+
+<section id="world-view" aria-label="Titus’s personal room" hidden>
 
 <div
   id="scene"
@@ -78,11 +147,12 @@
 
 <header class="index-header">
   <h1>Index</h1>
-  <a href="#explore">← Return to room</a>
+  <nav class="index-modes"><a href="#home">Home</a><a href="#explore">Enter 3D</a></nav>
 </header>
 
 <nav class="index-links" aria-label="Direct links">
   <a href="#work">Work</a>
+  <a href="projects/">Projects ↗</a>
   <a href="#about">About</a>
   <a href="resume/" target="_blank" rel="noopener">Resume ↗</a>
   <a href="https://github.com/Skywalker174" target="_blank" rel="noopener">GitHub ↗</a>
@@ -121,6 +191,7 @@
 
       <p>
         Graphics, interactive, virtual-environment, and systems projects.
+        <a href="projects/" style="color:var(--orange)">Open the project gallery ↗</a>
       </p>
 
       <ol class="plain">

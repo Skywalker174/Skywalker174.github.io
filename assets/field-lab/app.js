@@ -1,42 +1,69 @@
-import './locale.js';
-import { chinese } from './language.js';
+import { translate } from './locale.js';
+import { chinese, preserveLanguageLinks } from './language.js';
 const $ = selector => document.querySelector(selector);
 
 const dialog = $('#exhibit'), menu = $('#menu-panel');
+const languageSwitch = $('#language-switch');
+const alternate = new URL(location.href);
+alternate.searchParams.set('lang', chinese ? 'en' : 'zh');
+alternate.hash = 'home';
+languageSwitch.href = alternate.href;
+languageSwitch.hreflang = languageSwitch.lang = chinese ? 'en' : 'zh-CN';
+languageSwitch.textContent = chinese ? 'English' : '中文';
 
-const questNames = [
-  '2D Static',
-  'Animated',
-  'Interactive',
-  'Particles',
-  'Deformation',
-  '3D Mesh',
-  'Volumetric',
-  'Ray Tracing',
-  'Shading',
-  'Acceleration',
-  'Ringout (2-Player Brawl)',
-  'Virtual Art Gallery',
-  'Software Rasterizer (C++)',
-  'Token Queue (Inference Scheduling)',
-  'Model Relay (AI Workflow)',
-  'Stellar Atlas (3D Galaxy to Earth)',
-  'Kelvin & Celsius (WebGPU Thermal Sandbox)',
-  'Splat Viewer (WebGPU Gaussian Splatting)'
+function browseWork() {
+  const first = $('#flat-view .chapter');
+  first.focus({preventScroll: true});
+  first.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+}
+$('#room-invite button').addEventListener('click', browseWork);
+
+// A first visit can continue without answering or moving keyboard focus.
+function inviteToRoom() {
+  if (location.hash && location.hash !== '#home') return;
+  const key = 'field-lab.room-invite.v1';
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, 'seen');
+  } catch {
+    // Without persistent storage the permanent link is enough.
+    return;
+  }
+  const invite = $('#room-invite');
+  const events = new AbortController();
+  const options = {signal: events.signal};
+  invite.hidden = false;
+  function dismiss() {
+    const restore = invite.contains(document.activeElement);
+    invite.hidden = true;
+    if (restore) $('.enter-world').focus({preventScroll:true});
+    events.abort();
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('a,button')) dismiss();
+  }, options);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') dismiss();
+  }, options);
+  window.addEventListener('hashchange', dismiss, options);
+  window.addEventListener('pagehide', dismiss, options);
+}
+
+const webgpuStudies = [
+  '2D Static', 'Animated', 'Interactive', 'Particles', 'Deformation',
+  '3D Mesh', 'Volumetric', 'Ray Tracing', 'Shading', 'Acceleration'
 ];
 
-// quests 2-10 follow questN/questN.html; everything else is listed here
-const projectUrls = {
-  1: 'quest1/index.html',
-  11: 'projects/ringout/',
-  12: 'https://virtualartgalleryv2.web.app/',
-  13: 'projects/softraster/',
-  14: 'projects/token-queue/',
-  15: 'projects/model-relay/',
-  16: 'projects/stellar-atlas/',
-  17: 'Kelvin/',
-  18: 'projects/splat-viewer/'
-};
+const monitorProjects = [
+  ['Ringout (2-Player Brawl)', 'projects/ringout/'],
+  ['Virtual Art Gallery', 'https://virtualartgalleryv2.web.app/'],
+  ['Software Rasterizer (C++)', 'projects/softraster/'],
+  ['Token Queue (Inference Scheduling)', 'projects/token-queue/'],
+  ['Model Relay (AI Workflow)', 'projects/model-relay/'],
+  ['Stellar Atlas (3D Galaxy to Earth)', 'projects/stellar-atlas/'],
+  ['Kelvin & Celsius (WebGPU Thermal Sandbox)', 'Kelvin/'],
+  ['Splat Viewer (WebGPU Gaussian Splatting)', 'projects/splat-viewer/']
+];
 
 const link = (url, title, primary = false) =>
   `<a href="${url}" ${
@@ -45,65 +72,35 @@ const link = (url, title, primary = false) =>
       : ''
   } class="${primary ? 'primary-link' : ''}">${title} ↗</a>`;
 
-const projectItems = {
-  projects: {
-    name: 'Projects',
-    tags: 'Graphics / Interactive / Virtual Environments / Systems',
-    description: `${questNames.length} projects and experiments.`,
-
-    body: () =>
-      `<ul class="experiment-list">${
-        questNames.map((name, i) => {
-          const n = i + 1;
-
-          const url = projectUrls[n] ?? `quest${n}/quest${n}.html`;
-
-          return `<li>${link(
-            url,
-            `${String(n).padStart(2, '0')} / ${name}`
-          )}</li>`;
-        }).join('')
-      }</ul>`
-  }
-};
-
-function projectDetail(id) {
-  const p = projectItems[id];
-
-  return `
-    <div class="specs">${p.tags}</div>
-    <h3>${p.name}</h3>
-    <p>${p.description}</p>
-    ${p.body()}
-  `;
-}
-
 function projectBrowser() {
+  const projects = monitorProjects.map(([name, url]) => `<li>${link(url, name)}</li>`).join('');
+  const studies = webgpuStudies.map((name, i) => {
+    const n = i + 1;
+    const url = n === 1 ? 'quest1/index.html' : `quest${n}/quest${n}.html`;
+    return `<li>${link(url, `${String(n).padStart(2, '0')} / ${name}`)}</li>`;
+  }).join('');
+
   return `
-    <div class="project-terminal single-project-list">
-      <section id="project-detail" tabindex="0">
-        ${projectDetail('projects')}
-      </section>
+    <div class="project-terminal">
+      ${link('projects/', 'Open the project gallery')}
+      <ul class="experiment-list">${projects}</ul>
+      <details>
+        <summary>WebGPU Learning Projects</summary>
+        <ul class="experiment-list">${studies}</ul>
+      </details>
     </div>
-
-    <p class="project-status">
-      PROJECTS / LOCAL BROWSER
-      <span>${questNames.length} ENTRIES</span>
-    </p>
   `;
-}
-
-function selectProject(id) {
-  if (!projectItems[id]) return;
-
-  const pane = $('#project-detail');
-
-  if (!pane) return;
-
-  pane.innerHTML = projectDetail(id);
 }
 
 const exhibits = {
+  seal: {
+    code: 'FIELD LAB 174',
+    title: 'UNIT 174',
+    body: `
+      <p>Explore the 3D room as the seal. Move with WASD or the touch joystick.</p>
+      <a class="primary-link" href="#explore">Enter 3D</a>
+    `
+  },
   hub: {
     code: 'TITUS-PC / DESKTOP',
     title: 'FIELD OS',
@@ -399,13 +396,15 @@ const exhibits = {
 
 let room;
 let loadingPromise;
-let activeView = 'world';
+let activeView = 'flat';
+let lostContext = false;
 let returnFocus;
 let osMode = false;
 let panelTimer;
 
 const contactForm =
-  'https://docs.google.com/forms/d/e/1FAIpQLScndedwpIUy9N6pk5Wd-WS0nmIlnXjbHAedVgsrq6z7-fEZyQ/viewform';
+  'https://docs.google.com/forms/d/e/1FAIpQLScndedwpIUy9N6pk5Wd-WS0nmIlnXjbHAedVgsrq6z7-fEZyQ/viewform?hl=' +
+  (chinese ? 'zh-CN' : 'en');
 
 function setMenu(open) {
   menu.hidden = !open;
@@ -514,6 +513,7 @@ function openExhibit(id) {
 
   if (id === 'contact') {
     content = `
+      <p><a href="mailto:TiduoWeng@gmail.com">TiduoWeng@gmail.com ↗</a></p>
       <p>
         ${link(
           contactForm,
@@ -532,7 +532,7 @@ function openExhibit(id) {
         <iframe
           class="contact-frame"
           title="Contact Titus Google Form"
-          src="${contactForm}?embedded=true"
+          src="${contactForm}&amp;embedded=true"
           loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
         ></iframe>
@@ -559,6 +559,7 @@ function openExhibit(id) {
     back +
     `<h2 id="exhibit-title">${entry.title}</h2>` +
     content;
+  preserveLanguageLinks($('#exhibit-body'));
 
 
   dialog.classList.toggle(
@@ -572,11 +573,7 @@ function openExhibit(id) {
   );
 
 
-  room?.setFocus(
-    osMode
-      ? 'hub'
-      : id
-  );
+  if (activeView === 'world') room?.setFocus(osMode ? 'hub' : id);
 
   room?.setPaused(true);
 
@@ -591,6 +588,7 @@ function openExhibit(id) {
 
 
   if (
+    activeView === 'world' &&
     !dialog.open &&
     (
       id === 'graphics' ||
@@ -667,11 +665,10 @@ dialog.addEventListener(
     );
 
     if (activeView === 'world') {
-      $('#scene').focus({
-        preventScroll: true
-      });
+      const target = peelButton.hidden || peelButton.disabled ? $('#scene') : peelButton;
+      target.focus({preventScroll: true});
     }
-    else {
+    else if (returnFocus?.getClientRects().length) {
       returnFocus?.focus({
         preventScroll: true
       });
@@ -683,17 +680,6 @@ dialog.addEventListener(
 document.addEventListener(
   'click',
   e => {
-    const project =
-      e.target.closest(
-        '[data-project]'
-      );
-
-    if (project) {
-      selectProject(
-        project.dataset.project
-      );
-    }
-
     const b =
       e.target.closest(
         '[data-exhibit]'
@@ -722,9 +708,12 @@ function notify(text) {
 
 
 async function showView(view) {
+  clearTimeout(panelTimer);
+  if (dialog.open) dialog.close();
   activeView = view;
 
   document.body.dataset.view = view;
+  $('#flat-view').hidden = view !== 'flat';
 
   $('#world-view').hidden =
     view !== 'world';
@@ -734,10 +723,12 @@ async function showView(view) {
 
   setMenu(false);
 
-  room?.setPaused(
-    view !== 'world' ||
-    dialog.open
-  );
+  $('.index-settings').hidden = !room;
+  if (view === 'world' && lostContext) {
+    location.reload();
+    return;
+  }
+  if (view === 'world') room?.resize();
 
 
   if (
@@ -747,9 +738,10 @@ async function showView(view) {
     try {
       loadingPromise ||=
         import('./world.js')
-          .then(
-            ({createRoom}) =>
-              createRoom({
+          .then(({createRoom}) => {
+            // A visitor may go back while the 3D module is downloading.
+            if (activeView !== 'world') return null;
+            return createRoom({
                 container:
                   $('#scene'),
 
@@ -906,19 +898,20 @@ async function showView(view) {
                 },
 
                 onFailure() {
-                  showView('index');
-
-                  notify(
-                    '3D is unavailable on this device. The project index is open.'
-                  );
+                  lostContext = true;
+                  if (activeView === 'world') returnToFlat();
                 }
-              })
-          );
+              });
+          });
 
 
       room =
         await loadingPromise;
 
+      if (!room) {
+        loadingPromise = null;
+        return;
+      }
 
       room.setPaused(
         activeView !== 'world' ||
@@ -934,30 +927,33 @@ async function showView(view) {
 
       loadingPromise = null;
 
-      showView('index');
-
-      notify(
-        '3D could not load. The project index is open.'
-      );
+      if (activeView === 'world') returnToFlat();
     }
   }
 }
 
 
-function route() {
-  showView(['#index', '#work', '#about'].includes(location.hash) ? 'index' : 'world');
+function returnToFlat() {
+  history.replaceState(null, '', '#home');
+  showView('flat');
+  $('.enter-world').focus({preventScroll: true});
+  notify(translate('3D is unavailable.'));
+}
 
-  if (
-    [
-      '#work',
-      '#about'
-    ].includes(location.hash)
-  ) {
-    requestAnimationFrame(
-      () =>
-        $(location.hash)
-          .scrollIntoView()
-    );
+function route() {
+  const hash = location.hash;
+  const index = ['#index', '#work', '#about'].includes(hash);
+  const view = hash === '#explore' ? 'world' : index ? 'index' : 'flat';
+  showView(view);
+  if (hash === '#work' || hash === '#about') {
+    $(hash).scrollIntoView();
+  } else {
+    window.scrollTo(0, 0);
+  }
+  if (hash && !dialog.open) {
+    const target = view === 'world' ? ($('#peel-button').hidden ? $('#scene') : $('#peel-button'))
+      : view === 'index' ? $('.index-modes a') : ($('#room-invite').hidden ? $('.enter-world') : $('#room-invite a'));
+    target.focus({preventScroll: true});
   }
 }
 
@@ -1391,3 +1387,4 @@ document.addEventListener(
 
 
 route();
+inviteToRoom();

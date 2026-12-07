@@ -1,287 +1,224 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Projects | Titus Weng</title>
-    <link rel="stylesheet" href="../styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-zh="项目 | 翁提多">Projects | Titus Weng</title>
+<meta name="description" content="Titus Weng's projects: WebGPU games and renderers, a 3D galaxy-to-Earth atlas, Gaussian splatting, sign language recognition research, and systems work.">
+<link rel="icon" href="../assets/field-lab/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.pj{max-width:1040px;margin:0 auto;padding:48px 28px 70px}
+.pj-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:22px}
+.pj-head h1{font:500 40px/1.05 Georgia,serif;letter-spacing:-1px;margin:0}
+.pj-head p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:560px;line-height:1.7}
+.gpu{font:10px var(--mono);border:1px solid var(--line);padding:7px 11px;color:var(--muted);white-space:nowrap}
+.gpu.ok{color:var(--green);border-color:#9fb29a}.gpu.no{color:var(--orange);border-color:#d5a58f}
+.gpu-note{display:none;margin-top:14px;font:11px/1.7 var(--mono);color:var(--muted);border-left:2px solid var(--orange);padding:8px 12px;background:#e7e3d4}
+.gpu-note.show{display:block}
+.label{font:10px var(--mono);letter-spacing:1.2px;color:var(--muted);margin:46px 0 16px;text-transform:uppercase}
 
-    <style>
-        /* Mobile-first Project Page Specific Adjustments */
-        .video-container {
-            width: 100%;
-            border-radius: 12px;
-            overflow: hidden;
-            margin-top: 15px;
-            background: #000;
-        }
+.feat{display:grid;grid-template-columns:1.15fr 1fr;gap:0;border:1px solid var(--line);background:#f3f0e5;margin-bottom:22px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.feat:hover{border-color:#8c9d80;box-shadow:5px 6px 0 #2b422a1f}
+.feat:nth-of-type(even){grid-template-columns:1fr 1.15fr}
+.feat:nth-of-type(even) .shot{order:2}
+.shot{display:block;position:relative;overflow:hidden;background:#111;aspect-ratio:16/9}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.feat:hover .shot img{transform:scale(1.03)}
+.shot .play{position:absolute;left:14px;bottom:14px;font:11px var(--mono);background:#f1eddcf0;color:var(--ink);padding:8px 12px}
+.feat:hover .shot .play{background:var(--orange);color:#fff7ea}
+.info{padding:24px 26px 22px;display:flex;flex-direction:column}
+.info .n{font:10px var(--mono);color:var(--orange);letter-spacing:1px}
+.info h2{font:500 26px/1.15 Georgia,serif;letter-spacing:-.5px;margin:8px 0 10px}
+.info h2 a:hover{color:var(--orange)}
+.info p{font-size:13.5px;line-height:1.75;color:#4f5f52;margin:0 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.tags span{font:10px var(--mono);border:1px solid var(--line);padding:3px 7px;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.acts a{font:11px var(--mono);padding:9px 13px;border:1px solid #8fa184}
+.acts a.go{background:#405739;color:#f1eddc;border-color:#405739}
+.acts a.go:hover{background:var(--orange);border-color:var(--orange);color:#fff3df}
+.acts a:not(.go):hover{border-color:var(--orange)}
 
-        .video-container video {
-            width: 100%;
-            display: block;
-        }
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);background:#f3f0e5;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:#8c9d80;box-shadow:4px 5px 0 #2b422a1a}
+.card .thumb{aspect-ratio:16/9;background:#2c3a33;overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .thumb.txt{display:grid;place-items:center;font:12px var(--mono);color:#d9dcc7;letter-spacing:1px;background:linear-gradient(135deg,#2f4238,#46594a)}
+.card .body{padding:16px 16px 14px;display:flex;flex-direction:column;flex:1}
+.card h3{font:500 17px Georgia,serif;margin:0 0 6px}
+.card p{font-size:12.5px;line-height:1.65;color:#566558;margin:0 0 12px}
+.card .go{font:11px var(--mono);color:var(--orange);margin-top:auto}
+.card:hover h3{color:var(--orange)}
 
-        .collapse-box {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 15px 20px;
-            margin-top: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+.quests{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.quests a{padding:13px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font:11px/1.5 var(--mono);background:#f3f0e5}
+.quests a b{display:block;color:var(--orange);font-weight:400}
+.quests a:hover{background:#e9e5d6}
 
-        .collapse-box summary {
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            list-style: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+.tl{border-top:1px solid var(--line)}
+.tl div{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tl b{font:11px var(--mono);color:var(--orange);font-weight:400;padding-top:3px}
+.tl h4{font:500 16px Georgia,serif;margin:0 0 4px}
+.tl p{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
+.tl a{font:11px var(--mono);color:var(--orange);margin-right:14px}
 
-        .collapse-box summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .collapse-box summary::after {
-            content: '+';
-            font-size: 1.5rem;
-            transition: transform 0.3s ease;
-        }
-
-        .collapse-box[open] summary::after {
-            content: '-';
-        }
-
-        .section-title {
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 1.8rem;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 10px;
-        }
-
-        .project-description {
-            max-width: 800px;
-            line-height: 1.7;
-            opacity: 0.9;
-            margin-top: 12px;
-        }
-
-        .project-block {
-            margin-bottom: 35px;
-        }
-
-        /* Fixed structural flex container for the WebGPU tracking panel */
-        .project-header {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            align-items: flex-start;
-            margin-top: 25px;
-            margin-bottom: 15px;
-        }
-
-        @media (min-width: 480px) {
-            .project-header {
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-            }
-        }
-
-        /* Additional status pill colors matching our design layout system */
-        .status-pill.warning {
-            color: #ff9800;
-            border-color: #ff9800;
-        }
-    </style>
+@media(max-width:820px){.grid{grid-template-columns:1fr 1fr}.quests{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+ .pj{padding:28px 16px 50px}.pj-head h1{font-size:32px}
+ .feat,.feat:nth-of-type(even){grid-template-columns:1fr}
+ .feat:nth-of-type(even) .shot{order:0}
+ .info{padding:18px 16px}.info h2{font-size:22px}
+ .grid{grid-template-columns:1fr}
+ .tl div{grid-template-columns:1fr;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.shot img,.feat,.card{transition:none}}
+</style>
 </head>
-
 <body>
 
-    <div class="mesh-container">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-        <div class="noise-overlay"></div>
+<nav class="top-nav"><div class="nav-links"><a class="nav-item" data-zh="首页" href="../">Home</a>
+<a class="nav-item active" aria-current="page" data-zh="项目" href="../projects/">Projects</a>
+<a class="nav-item" data-zh="关于我" href="../bio/">About</a>
+<a class="nav-item" data-zh="简历" href="../resume/">Resume</a>
+<a class="nav-item" data-zh="索引" href="../#index">Index</a>
+<a class="nav-item" data-zh="进入 3D" href="../#explore">Enter 3D</a></div></nav>
+
+<main class="pj">
+  <header class="pj-head">
+    <div>
+      <h1 data-zh="项目">Projects</h1>
+      <p data-zh="我做的图形、游戏和系统项目，大多可以直接在浏览器中体验。">Graphics, games and systems I built from scratch, most of them running live in the browser. Click any card to open it.</p>
     </div>
+    <span id="gpu" class="gpu" data-zh="正在检查 WebGPU…">Checking WebGPU…</span>
+  </header>
+  <p id="gpu-note" class="gpu-note" data-zh="热力沙盒、高斯泼溅查看器、擂台对战 和 WebGPU 实验需要浏览器支持 WebGPU 并启用硬件加速。星图 使用 WebGL。">Kelvin &amp; Celsius, Splat Viewer, Ringout and the WebGPU demos require WebGPU and hardware acceleration. Stellar Atlas uses WebGL.</p>
 
-    <nav class="top-nav">
-        <div class="nav-links">
-            <a href="../#explore" class="nav-item">Campus</a>
-            <a href="../bio" class="nav-item">Bio</a>
-            <a href="../#work" class="nav-item active">Work / Index</a>
-            <a href="../resume" class="nav-item">Resume</a>
-        </div>
-    </nav>
+  <div class="label" data-zh="主要项目">Featured</div>
 
-    <main class="main-content">
-        <section class="tab-content active" style="padding-top: 14vh; max-width: 1000px; margin: 0 auto;">
+  <article class="feat">
+    <a class="shot" href="stellar-atlas/" aria-label="Open Stellar Atlas" data-zh-aria-label="打开 星图">
+      <img src="media/atlas.jpg" alt="Stellar Atlas: the Milky Way built from 70,000 points" data-zh-alt="星图 中由 7 万个点组成的银河系" loading="lazy" width="960" height="540">
+      <span class="play" data-zh="▶ 打开星图">▶ Open atlas</span>
+    </a>
+    <div class="info">
+      <span class="n" data-zh="01 / 三维可视化">01 / 3D VISUALIZATION</span>
+      <h2><a href="stellar-atlas/">Stellar Atlas</a></h2>
+      <p data-zh="从 7 万个点组成的银河系，飞入太阳系并靠近地球。行星位置按所选日期和 JPL 轨道根数计算，地球自转和晨昏线跟随时钟，模拟速度最高可达每秒 10 年。">Fly from a 70,000-point Milky Way into the Solar System and down to a live Earth. Planet positions come from JPL orbital elements for any date, Earth's rotation and day–night line follow the real clock, and time can run up to 10 years per second.</p>
+      <div class="tags"><span>Three.js</span><span>WebGL</span><span data-zh="轨道力学">Orbital mechanics</span><span data-zh="镜头过渡">Camera transitions</span></div>
+      <div class="acts"><a class="go" href="stellar-atlas/" data-zh="打开 ↗">Open ↗</a></div>
+    </div>
+  </article>
 
-            <div class="section-inner glass-card" style="margin-bottom: 30px;">
-                <h2 class="section-title">Experience & Timeline</h2>
-                <div class="timeline-container">
-                    <div class="timeline-item highlight">
-                        <div class="t-year">2024</div>
-                        <div class="t-content">
-                            <h4>2nd Best Paper Award @ SVR</h4>
-                            <p>
-                                "Sign2Sign-A First Attempt" published in the
-                                26th Symposium on Virtual and Augmented Reality.
-                            </p>
-                            <div class="btn-group">
-                                <a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447"
-                                   target="_blank" rel="noopener"
-                                   class="t-link">
-                                    Publication →
-                                </a>
-                                <a href="../Sign2Signproject.pdf"
-                                   target="_blank" rel="noopener"
-                                   class="t-link poster-btn">
-                                    Research Poster →
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+  <article class="feat">
+    <a class="shot" href="splat-viewer/" aria-label="Open Splat Viewer" data-zh-aria-label="打开 高斯泼溅查看器">
+      <img src="media/splat.jpg" alt="Splat Viewer rendering a Gaussian splatting scene" data-zh-alt="高斯泼溅查看器 渲染的高斯泼溅场景" loading="lazy" width="960" height="540">
+      <span class="play" data-zh="▶ 打开查看器">▶ Open viewer</span>
+    </a>
+    <div class="info">
+      <span class="n" data-zh="02 / 图形渲染">02 / RENDERING</span>
+      <h2><a href="splat-viewer/">Splat Viewer</a></h2>
+      <p data-zh="用 WebGPU 从零实现的三维高斯泼溅渲染器。计算着色器利用 EWA 协方差投影高斯点并计算球谐函数值，GPU 基数排序从远到近排列各点，再用一次间接实例化绘制实时混合数十万个高斯点。支持 .ply 文件和流式加载 .splat 文件。">A 3D Gaussian Splatting renderer written from scratch in WebGPU. A compute pass projects each splat with the EWA covariance and evaluates spherical harmonics, a GPU radix sort orders them back to front, and one indirect instanced draw blends hundreds of thousands of splats in real time. Loads .ply and streaming .splat files.</p>
+      <div class="tags"><span>WebGPU</span><span data-zh="GPU 基数排序">GPU radix sort</span><span data-zh="高斯泼溅">Gaussian splatting</span><span data-zh="间接绘制">Indirect draw</span></div>
+      <div class="acts"><a class="go" href="splat-viewer/" data-zh="打开 ↗">Open ↗</a><a href="splat-viewer/bench.html" data-zh="排序基准测试">Sort benchmark</a></div>
+    </div>
+  </article>
 
-                    <div class="timeline-item">
-                        <div class="t-year">2025-2026</div>
-                        <div class="t-content">
-                            <h4>Operating Systems TA</h4>
-                            <p>
-                                Assisted students with processor management and
-                                memory allocation logic for CSCI 315.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <article class="feat">
+    <a class="shot" href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener" aria-label="Read the Sign2Sign paper" data-zh-aria-label="阅读 Sign2Sign 论文">
+      <img src="../assets/field-lab/sign2sign-poster.jpg" alt="Sign2Sign research poster" data-zh-alt="Sign2Sign 研究海报" loading="lazy" width="800" height="600">
+      <span class="play" data-zh="▶ 阅读论文">▶ Read the paper</span>
+    </a>
+    <div class="info">
+      <span class="n" data-zh="03 / 研究 · SVR 2024">03 / RESEARCH · SVR 2024</span>
+      <h2><a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener">Sign2Sign</a></h2>
+      <p data-zh="以第一作者发表的美中手语互译研究。我采集并标注了 33,785 个三维手势样本，用 MediaPipe 提取手部关键点，并在 PyTorch 中训练卷积神经网络。美式手语准确率为 96.08%，中国手语为 91.76%。获 SVR 2024 本科生研讨会最佳论文奖第二名。">First-author paper on translating between American and Chinese Sign Language. I collected and labeled 33,785 3D gesture samples, extracted hand keypoints with MediaPipe and trained a CNN in PyTorch (96.08% ASL, 91.76% CSL accuracy). 2nd Best Paper, SVR 2024 Undergraduate Workshop.</p>
+      <div class="tags"><span>PyTorch</span><span>MediaPipe</span><span data-zh="计算机视觉">Computer vision</span><span data-zh="研究">Research</span></div>
+      <div class="acts"><a class="go" href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener" data-zh="论文 ↗">Paper ↗</a><a href="../Sign2Signproject.pdf" target="_blank" rel="noopener" data-zh="海报">Poster</a><a href="https://websign2sign.web.app/" target="_blank" rel="noopener" data-zh="在线演示">Live demo</a></div>
+    </div>
+  </article>
 
-            <div class="section-inner glass-card" style="margin-bottom: 30px;">
-                <h2 class="section-title">Graphics & Interactive</h2>
+  <div class="label" data-zh="更多项目">More projects</div>
 
-                <div class="project-block">
-                    <h4>Featured WebXR Project</h4>
-                    <a href="https://virtualartgalleryv2.web.app/"
-                       target="_blank" rel="noopener"
-                       class="t-link"
-                       style="display:inline-block; margin-top: 10px;">
-                        Virtual Art Gallery ↗
-                    </a>
-                </div>
+  <div class="grid">
+    <a class="card" href="../Kelvin/">
+      <div class="thumb"><img src="media/kelvin.jpg" alt="" loading="lazy"></div>
+      <div class="body"><h3>Kelvin &amp; Celsius</h3><p data-zh="用 WebGPU 模拟热传导和物态变化的双人解谜游戏。">A two-player WebGPU puzzle game with heat transfer and phase changes.</p></div>
+    </a>
+    <a class="card" href="ringout/">
+      <div class="thumb"><img src="media/ringout.jpg" alt="" loading="lazy"></div>
+      <div class="body"><h3>Ringout</h3><p data-zh="在逐渐缩小的平台上碰撞对战。伤害百分比越高，被击飞得越远。使用 WebGPU 渲染，支持与电脑对战。">Bumper brawl on a shrinking platform: damage % makes every hit throw harder, drawn with WebGPU, with a computer opponent so one visitor can play.</p><span class="go" data-zh="游玩 ↗">Play ↗</span></div>
+    </a>
+    <a class="card" href="softraster/">
+      <div class="thumb"><img src="media/softraster.jpg" alt="" loading="lazy"></div>
+      <div class="body"><h3>softraster (C++)</h3><p data-zh="使用 C++17 编写的 CPU 三角形光栅化器，支持边函数、深度缓冲、Blinn–Phong 光照和无锁分块并行，不同线程数下输出一致。">CPU triangle rasterizer in C++17: edge functions, z-buffer, Blinn-Phong, lock-free tile threading with identical output for any thread count.</p><span class="go" data-zh="详情 ↗">Details ↗</span></div>
+    </a>
+    <a class="card" href="token-queue/">
+      <div class="thumb txt">TOKEN QUEUE</div>
+      <div class="body"><h3>Token Queue</h3><p data-zh="比较大语言模型推理中固定批处理与连续批处理的确定性模拟器，可查看首个词元延迟、延迟分位数和吞吐量。">Deterministic simulator comparing fixed vs. continuous batching for LLM inference: TTFT, latency percentiles and throughput.</p><span class="go" data-zh="打开 ↗">Open ↗</span></div>
+    </a>
+    <a class="card" href="model-relay/">
+      <div class="thumb txt">MODEL RELAY</div>
+      <div class="body"><h3>Model Relay</h3><p data-zh="用于在多个 AI 模型之间交接任务的 Python 命令行工具，可处理步骤依赖、预览计划并从中断处继续。">Python CLI for resumable, dependency-aware handoffs between AI models, with a dry-run plan and per-step state.</p><span class="go" data-zh="详情 ↗">Details ↗</span></div>
+    </a>
+    <a class="card" href="https://virtualartgalleryv2.web.app/" target="_blank" rel="noopener">
+      <div class="thumb txt" data-zh="虚拟美术馆">VIRTUAL GALLERY</div>
+      <div class="body"><h3 data-zh="虚拟美术馆">Virtual Art Gallery</h3><p data-zh="使用 Unity 和 C# 搭建的可漫游三维美术馆，包含相机控制和场景灯光，通过 Firebase 部署到网页。">Walkable 3D gallery built in Unity and C#, with camera control and lighting, deployed to the web through Firebase.</p><span class="go" data-zh="打开 ↗">Open ↗</span></div>
+    </a>
+    <a class="card" href="../cart.mp4" target="_blank" rel="noopener">
+      <div class="thumb"><img src="../assets/field-lab/robot-frame.jpg" alt="" loading="lazy" style="object-position:center 40%"></div>
+      <div class="body"><h3 data-zh="循迹机器人">Line-tracking robot</h3><p data-zh="使用 C/C++ 和树莓派开发的机器人，配有循迹和超声波传感器，参加了机器人奥林匹克竞赛的六个项目。">Raspberry Pi robot in C/C++ with line and ultrasonic sensors; competed in six Robot Olympics events.</p><span class="go" data-zh="观看视频 ↗">Watch video ↗</span></div>
+    </a>
+  </div>
 
-                <div class="project-block">
-                    <h4>WebSign2Sign</h4>
-                    <p class="project-description">
-                        A browser-based hand sign recognition demo for digits 1-10 (and 11 as exception)
-                        using webcam input and a lightweight hand-tracking pipeline.
-                        The current version was trained on a relatively small dataset,
-                        so some gestures may not be recognized reliably when the hand
-                        orientation differs from the training examples.
-                    </p>
-                    <a href="https://websign2sign.web.app/"
-                       target="_blank" rel="noopener"
-                       class="t-link"
-                       style="display:inline-block; margin-top: 10px;">
-                        Open Demo ↗
-                    </a>
-                </div>
+  <div class="label" data-zh="WebGPU 实验">WebGPU demos</div>
+  <div class="quests">
+    <a href="../quest1/index.html"><b>01</b><span data-zh="二维静态图形">2D static</span></a>
+    <a href="../quest2/quest2.html"><b>02</b><span data-zh="动画">Animated</span></a>
+    <a href="../quest3/quest3.html"><b>03</b><span data-zh="交互">Interactive</span></a>
+    <a href="../quest4/quest4.html"><b>04</b><span data-zh="粒子">Particles</span></a>
+    <a href="../quest5/quest5.html"><b>05</b><span data-zh="形变">Deformation</span></a>
+    <a href="../quest6/quest6.html"><b>06</b><span data-zh="三维网格">3D mesh</span></a>
+    <a href="../quest7/quest7.html"><b>07</b><span data-zh="体渲染">Volumetric</span></a>
+    <a href="../quest8/quest8.html"><b>08</b><span data-zh="光线追踪">Ray tracing</span></a>
+    <a href="../quest9/quest9.html"><b>09</b><span data-zh="着色">Shading</span></a>
+    <a href="../quest10/quest10.html"><b>10</b><span data-zh="加速结构">Acceleration</span></a>
+  </div>
 
-                <div class="project-header">
-                    <h4 style="margin: 0;">WebGPU Laboratory</h4>
-                    <div id="gpu-pill" class="status-pill">Checking GPU...</div>
-                </div>
+  <div class="label" data-zh="时间线">Timeline</div>
+  <div class="tl">
+    <div><b>2026 – 2027</b><section><h4 data-zh="哥伦比亚大学计算机工程硕士">M.S. Computer Engineering, Columbia University</h4><p data-zh="方向为异构计算（CUDA）与智能物联网，预计 2027 年 12 月毕业。">Heterogeneous computing (CUDA), AIoT. Expected December 2027.</p></section></div>
+    <div><b>2025 – 2026</b><section><h4 data-zh="操作系统设计课程助教（CSCI 315）">Teaching Assistant, Operating System Design (CSCI 315)</h4><p data-zh="在巴克内尔大学辅导进程调度、内存管理与资源分配。">Bucknell University. Process scheduling, memory management and resource allocation.</p></section></div>
+    <div><b>2024</b><section><h4 data-zh="SVR 2024 最佳论文奖第二名">2nd Best Paper Award, SVR 2024</h4><p data-zh="论文《Sign2Sign – A First Attempt》发表于第 26 届虚拟与增强现实研讨会。">Sign2Sign – A First Attempt, 26th Symposium on Virtual and Augmented Reality.</p><p><a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener" data-zh="论文 ↗">Publication ↗</a><a href="../Sign2Signproject.pdf" target="_blank" rel="noopener" data-zh="海报 ↗">Poster ↗</a></p></section></div>
+  </div>
+</main>
 
-                <div id="gpu-instructions" class="gpu-guide" style="display:none;">
-                    <h3>How to Enable WebGPU</h3>
-                    <p>
-                        WebGPU is the next generation of web graphics,
-                        but it may require a quick setting change:
-                    </p>
-                    <div class="guide-steps">
-                        <div class="step">
-                            <strong>Chrome/Edge:</strong><br>
-                            Go to <code>chrome://flags/#enable-unsafe-webgpu</code> and set it to <b>Enabled</b>.
-                        </div>
-                        <div class="step">
-                            <strong>Windows:</strong><br>
-                            Ensure <b>Hardware Acceleration</b> is ON in Browser Settings > System.
-                        </div>
-                        <div class="step">
-                            <strong>Safari:</strong><br>
-                            Go to Settings > Advanced > Feature Flags > Check <b>WebGPU</b>.
-                        </div>
-                    </div>
-                </div>
+<footer class="legacy-footer"><a href="../#index" data-zh="索引 ↗">Index ↗</a><a href="../resume/" data-zh="简历 ↗">Resume ↗</a><a href="https://github.com/Skywalker174" target="_blank" rel="noopener">GitHub ↗</a><a href="https://linkedin.com/in/titus-weng" target="_blank" rel="noopener">LinkedIn ↗</a><a href="mailto:TiduoWeng@gmail.com" data-zh="邮箱 ↗">Email ↗</a></footer>
 
-                <details class="collapse-box">
-                    <summary>WebGPU Projects Practice</summary>
-                    <div class="project-grid" style="margin-top: 20px;">
-                        <a href="../quest1/index.html">Quest 01: 2D Static</a>
-                        <a href="../quest2/quest2.html">Quest 02: Animated</a>
-                        <a href="../quest3/quest3.html">Quest 03: Interactive</a>
-                        <a href="../quest4/quest4.html">Quest 04: Particles</a>
-                        <a href="../quest5/quest5.html">Quest 05: Deformation</a>
-                        <a href="../quest6/quest6.html">Quest 06: 3D Mesh</a>
-                        <a href="../quest7/quest7.html">Quest 07: Volumetric</a>
-                        <a href="../quest8/quest8.html">Quest 08: Ray Tracing</a>
-                        <a href="../quest9/quest9.html">Quest 09: Shading</a>
-                        <a href="../quest10/quest10.html">Quest 10: Acceleration</a>
-                        <a href="../Kelvin/">Kelvin &amp; Celsius</a>
-                        <a href="splat-viewer/">Splat Viewer (Gaussian Splatting)</a>
-                    </div>
-                </details>
-            </div>
-
-            <div class="section-inner glass-card">
-                <h2 class="section-title">Hardware & Robotics</h2>
-                <details class="collapse-box">
-                    <summary>Autonomous Line-Tracking Robot</summary>
-                    <div class="t-content" style="margin-top: 15px;">
-                        <p>
-                            Designed and programmed a robotic car capable of
-                            autonomous line-following and precise stopping
-                            at designated positions.
-                        </p>
-                        <div class="video-container">
-                            <video controls preload="metadata">
-                                <source src="../cart.mp4" type="video/mp4">
-                                Your browser does not support the video tag.
-                            </video>
-                        </div>
-                    </div>
-                </details>
-            </div>
-
-        </section>
-    </main>
-
-    <script>
-        async function checkWebGPU() {
-            const pill = document.getElementById('gpu-pill');
-            const instructions = document.getElementById('gpu-instructions');
-
-            if (!navigator.gpu) {
-                pill.textContent = "Hardware Incompatible";
-                pill.classList.add('error');
-                instructions.style.display = "block";
-                return;
-            }
-
-            const adapter = await navigator.gpu.requestAdapter();
-
-            if (!adapter) {
-                pill.textContent = "GPU Disabled";
-                pill.classList.add('warning');
-                instructions.style.display = "block";
-            } else {
-                pill.textContent = "WebGPU Ready";
-                pill.classList.add('ready');
-            }
-        }
-        checkWebGPU();
-    </script>
-
-<footer class="legacy-footer"><a href="../#index">Index View ↗</a><a href="https://github.com/Skywalker174">GitHub ↗</a><a href="https://linkedin.com/in/titus-weng">LinkedIn ↗</a><a href="mailto:TiduoWeng@gmail.com">Email ↗</a></footer></body>
+<script type="module">
+import { chinese, projectNames } from '../assets/field-lab/language.js';
+if (chinese) {
+  document.documentElement.lang = 'zh-CN';
+  document.querySelector('meta[name="description"]').content = '翁提多的作品，包括 WebGPU 游戏与渲染器、三维星图、高斯泼溅、手语识别研究和系统项目。';
+  for (const el of document.querySelectorAll('[data-zh]')) el.textContent = el.dataset.zh;
+  for (const el of document.querySelectorAll('h2 a, h3, .thumb.txt')) {
+    const name = el.textContent.trim();
+    const key = Object.keys(projectNames).find(k => k.toLowerCase() === name.toLowerCase());
+    if (key) el.textContent = projectNames[key];
+  }
+  for (const attr of ['aria-label', 'alt']) {
+    for (const el of document.querySelectorAll('[data-zh-' + attr + ']')) el.setAttribute(attr, el.getAttribute('data-zh-' + attr));
+  }
+}
+(async () => {
+  const pill = document.getElementById('gpu'), note = document.getElementById('gpu-note');
+  let ok = false;
+  try { ok = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) {}
+  pill.textContent = ok ? (chinese ? 'WebGPU 可用' : 'WebGPU ready') : (chinese ? 'WebGPU 不可用' : 'WebGPU off');
+  pill.className = 'gpu ' + (ok ? 'ok' : 'no');
+  if (!ok) note.classList.add('show');
+})();
+</script>
+</body>
 </html>

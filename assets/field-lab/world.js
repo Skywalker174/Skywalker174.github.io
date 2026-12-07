@@ -66,7 +66,7 @@ export function createRoom({
 
   scene.background =
     new THREE.Color(
-      '#dfdacb'
+      '#d7d8cf'
     );
 
 
@@ -122,19 +122,21 @@ export function createRoom({
 
 
   const palette = {
-    wall: '#e4decb',
-    wood: '#b98d5f',
-    edge: '#756954',
-    cream: '#efe5cb',
-    dark: '#344b4a',
-    green: '#7e977c',
-    sage: '#aebba0',
-    orange: '#d68051',
-    blue: '#607f8c',
-    rose: '#c0907c',
-    paper: '#f5efda',
-    yellow: '#e5bf73',
-    metal: '#7c8e88',
+    // Warm casework and paper; cooler textiles and enamel equipment.
+    wall: '#dddccb',
+    floor: '#c5ac85',
+    wood: '#af8056',
+    edge: '#706758',
+    cream: '#e8dec4',
+    dark: '#334740',
+    green: '#728871',
+    sage: '#a4b3a2',
+    orange: '#cc7545',
+    blue: '#627e86',
+    rose: '#ad8978',
+    paper: '#f1ebd8',
+    yellow: '#d7b575',
+    metal: '#77867e',
     ink: '#3b5149'
   };
 
@@ -385,13 +387,9 @@ export function createRoom({
   const tiles = [
     [
       'FIELD OS',
-      [
-        '> welcome_',
-        'RESUME.PDF  /  ABOUT ME',
-        'REACH ME'
-      ],
-      '#334b48',
-      '#e1e5b9'
+      ['Resume', 'About Me', 'Reach Me'],
+      '#213b34',
+      '#e8dfc7'
     ],
 
     [
@@ -408,10 +406,10 @@ export function createRoom({
     [
       'FIELD NOTES',
       [
-        '2024    SIGN2SIGN / SVR',
-        '2025    WEBGPU / CSCI 379',
-        '2025-26 OS TA / CSCI 315',
-        '2026-   COLUMBIA / M.S. CE'
+        ['2024', 'Sign2Sign'],
+        ['2025', 'WebGPU'],
+        ['25–26', 'CSCI 315'],
+        ['2026', 'Columbia']
       ],
       '#e9e9d8',
       '#496855'
@@ -535,6 +533,104 @@ export function createRoom({
         256
       );
 
+      // Paint the two wall posters once into their existing atlas cells.
+      if (title === 'SIGN2SIGN' || title === 'FIELD LAB') {
+        ctx.save();
+        ctx.translate(x, y);
+        const research = title === 'SIGN2SIGN';
+        const ink = research ? '#253f38' : '#f7ecd3';
+        ctx.fillStyle = research ? '#eee4c9' : '#364b42';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = ink;
+        ctx.font = 'bold 32px monospace';
+        ctx.fillText(title, 18, 42);
+        if (research) {
+          // A single solid hand stays legible when the poster occupies a few pixels.
+          ctx.beginPath();
+          ctx.moveTo(97, 181);
+          ctx.lineTo(64, 144);
+          ctx.quadraticCurveTo(53, 129, 66, 129);
+          ctx.lineTo(92, 147);
+          for (const [left, top, right] of [[91, 84, 105], [111, 66, 125], [131, 74, 145], [151, 95, 165]]) {
+            ctx.lineTo(left, top + 7);
+            ctx.quadraticCurveTo(left + 7, top - 7, right, top + 7);
+            ctx.lineTo(right + 2, 127);
+          }
+          ctx.quadraticCurveTo(170, 157, 149, 181);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ad5b38';
+          ctx.fillRect(97, 184, 53, 9);
+          ctx.fillStyle = ink;
+          ctx.font = 'bold 14px monospace';
+          ctx.fillText(translate(lines[0]), 18, 218, 220);
+          ctx.fillText(lines[1], 18, 238);
+        } else {
+          ctx.font = 'bold 118px monospace';
+          ctx.fillText('174', 16, 175);
+          ctx.fillStyle = '#e9ae77';
+          ctx.fillRect(18, 192, 220, 6);
+          ctx.fillStyle = ink;
+          ctx.font = 'bold 17px monospace';
+          ctx.fillText(translate('PERSONAL WORKSPACE'), 18, 232, 220);
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (title === 'FIELD OS') {
+        // The physical screen previews the three windows on the actual desktop.
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = fg;
+        ctx.font = 'bold 37px monospace';
+        ctx.fillText(title, 18, 54);
+        ctx.fillRect(18, 70, 220, 3);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = ctx.fillStyle;
+        // Document, portrait, and envelope, in FIELD OS order.
+        ctx.strokeRect(24, 103, 44, 61);
+        ctx.fillRect(32, 121, 28, 5);
+        ctx.fillRect(32, 135, 20, 5);
+        ctx.beginPath();
+        ctx.arc(126, 118, 13, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(126, 162, 22, Math.PI, 2 * Math.PI);
+        ctx.fill();
+        ctx.strokeRect(182, 113, 52, 41);
+        ctx.beginPath();
+        ctx.moveTo(183, 114);
+        ctx.lineTo(208, 137);
+        ctx.lineTo(233, 114);
+        ctx.stroke();
+        ctx.font = 'bold 16px monospace';
+        ctx.textAlign = 'center';
+        lines.forEach((label, i) => ctx.fillText(translate(label), 46 + i * 81, 198, 69));
+        ctx.restore();
+        return;
+      }
+
+      if (title === 'FIELD NOTES') {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#33493d';
+        ctx.font = 'bold 28px monospace';
+        ctx.fillText(translate(title), 17, 42, 222);
+        ctx.fillRect(18, 57, 220, 3);
+        lines.forEach(([year, subject], row) => {
+          const baseline = 96 + row * 42;
+          ctx.fillStyle = '#8b4931';
+          ctx.font = 'bold 17px monospace';
+          ctx.fillText(year, 18, baseline);
+          ctx.fillStyle = '#283f35';
+          ctx.font = 'bold 20px monospace';
+          ctx.fillText(translate(subject), 91, baseline, 148);
+        });
+        ctx.restore();
+        return;
+      }
+
       ctx.strokeStyle =
         fg;
 
@@ -555,9 +651,10 @@ export function createRoom({
         'bold 22px monospace';
 
       ctx.fillText(
-        title,
+        translate(title),
         x + 24,
-        y + 50
+        y + 50,
+        208
       );
 
       ctx.font =
@@ -566,73 +663,62 @@ export function createRoom({
       lines.forEach(
         (t, j) =>
           ctx.fillText(
-            t,
+            translate(t),
             x + 24,
             y + 88 +
-            j * 27
+            j * 27,
+            208
           )
       );
 
 
-      if (i === 0) {
-        for (
-          let j = 0;
-          j < 3;
-          j++
-        ) {
-          ctx.fillStyle =
-            [
-              '#e0bd6f',
-              '#c78a67',
-              '#a6bea0'
-            ][j];
 
-          ctx.fillRect(
-            x + 26 +
-            j * 68,
-            y + 177,
-            47,
-            32
-          );
-        }
-      }
-
-
-      if (i === 1) {
-        ctx.strokeStyle =
-          '#ba7957';
-
-        ctx.beginPath();
-
-        [
-          [50, 212],
-          [70, 172],
-          [90, 200],
-          [111, 164],
-          [130, 202],
-          [150, 177],
-          [179, 204]
-        ].forEach(
-          (
-            [a, b],
-            j
-          ) =>
-            j
-              ? ctx.lineTo(
-                  x + a,
-                  y + b
-                )
-              : ctx.moveTo(
-                  x + a,
-                  y + b
-                )
-        );
-
-        ctx.stroke();
-      }
     }
   );
 
+
+  // The last atlas row holds a 16-frame turntable. Each frame has a dark gutter
+  // so mipmapping the tiny screen never picks up a hard line from its neighbour.
+  const frameCountCRT = 16;
+  const cellSize = 128;
+  const stripY = atlas.height - 2 * cellSize;
+  const frameWidth = 120;
+  const frameHeight = 78;
+  const insetX = (cellSize - frameWidth) / 2;
+  const insetY = (cellSize - frameHeight) / 2;
+  const screenTitle = translate('PROJECTS');
+
+  for (let frame = 0; frame < frameCountCRT; frame++) {
+    const angle = .52 + frame / frameCountCRT * Math.PI * 2;
+    ctx.save();
+    ctx.translate((frame % 8) * cellSize, stripY + Math.floor(frame / 8) * cellSize);
+    ctx.fillStyle = '#273130';
+    ctx.fillRect(0, 0, cellSize, cellSize);
+    ctx.translate(insetX, insetY);
+    ctx.fillStyle = '#f2e7cd';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(screenTitle, 7, 15);
+
+    const top = [[-1,-1], [1,-1], [1,1], [-1,1]].map(([x, z]) => {
+      const depth = x * Math.sin(angle) + z * Math.cos(angle);
+      return [65 + 17 * (x * Math.cos(angle) - z * Math.sin(angle)), 32 + 8 * depth];
+    });
+    function face(vertices, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(...vertices[0]);
+      for (const point of vertices.slice(1)) ctx.lineTo(...point);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const sideColors = ['#ca8052', '#8e543d', '#d5a078', '#986047'];
+    top.forEach(([x, y], i) => {
+      const [right, nextY] = top[(i + 1) % 4];
+      if (right < x) face([[x,y], [right,nextY], [right,nextY+24], [x,y+24]], sideColors[i]);
+    });
+    face(top, '#f0d1a1');
+    ctx.restore();
+  }
 
   const texture =
     new THREE.CanvasTexture(
@@ -755,16 +841,7 @@ export function createRoom({
         2.38,
         .035,
         .487,
-        [
-          '#bf9b70',
-          '#c2a078',
-          '#c8a67a'
-        ][
-          (
-            row +
-            col
-          ) % 3
-        ]
+        'floor'
       );
     }
   }
@@ -1020,7 +1097,7 @@ export function createRoom({
     2.48,
     .24,
     .33,
-    '#98aca5'
+    'metal'
   );
 
 
@@ -1037,7 +1114,7 @@ export function createRoom({
       .035,
       .02,
       2.55,
-      '#a5b7ae'
+      'sage'
     );
   }
 
@@ -2185,7 +2262,7 @@ export function createRoom({
     1.05,
     3.5,
     3.35,
-    '#9fa997'
+    'green'
   );
 
   patch(
@@ -2193,7 +2270,7 @@ export function createRoom({
     1.05,
     3.16,
     3.01,
-    '#b9bea4'
+    'sage'
   );
 
 
@@ -3307,7 +3384,7 @@ export function createRoom({
         unitBox
       ),
       new THREE.LineBasicMaterial({
-        color: '#f9dc9a',
+        color: '#9ce1c4',
         transparent: true,
         opacity: .8
       })
@@ -3321,44 +3398,27 @@ export function createRoom({
 
   // Project monitor live screen.
 
-  const gameCanvas =
-    document.createElement(
-      'canvas'
-    );
+  const gameScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.13, .73), atlasMaterial);
+  const screenUV = gameScreen.geometry.attributes.uv;
+  let currentCRTFrame = -1;
 
-  gameCanvas.width =
-    256;
+  function showCRTFrame(frame) {
+    if (frame === currentCRTFrame) return;
+    currentCRTFrame = frame;
+    const x = (frame % 8) * cellSize + insetX;
+    const y = stripY + Math.floor(frame / 8) * cellSize + insetY;
+    const left = x / atlas.width;
+    const right = (x + frameWidth) / atlas.width;
+    const top = 1 - y / atlas.height;
+    const bottom = 1 - (y + frameHeight) / atlas.height;
+    screenUV.setXY(0, left, top);
+    screenUV.setXY(1, right, top);
+    screenUV.setXY(2, left, bottom);
+    screenUV.setXY(3, right, bottom);
+    screenUV.needsUpdate = true;
+  }
 
-  gameCanvas.height =
-    160;
-
-
-  const gc =
-    gameCanvas.getContext(
-      '2d'
-    );
-
-
-  const gameTexture =
-    new THREE.CanvasTexture(
-      gameCanvas
-    );
-
-  gameTexture.colorSpace =
-    THREE.SRGBColorSpace;
-
-
-  const gameScreen =
-    new THREE.Mesh(
-      new THREE.PlaneGeometry(
-        1.13,
-        .73
-      ),
-      new THREE.MeshBasicMaterial({
-        map: gameTexture
-      })
-    );
-
+  showCRTFrame(0);
   gameScreen.position.set(
     2.72,
     2.2,
@@ -3380,8 +3440,8 @@ export function createRoom({
     );
 
   cursor.position.set(
-    .39,
-    2.49,
+    1.14,
+    2.70,
     -3.913
   );
 
@@ -3727,6 +3787,7 @@ export function createRoom({
   let focused = null;
   let nearby = null;
   let prompted = null;
+  let lastStatus = '';
 
   let keys =
     new Set();
@@ -4846,6 +4907,7 @@ export function createRoom({
     'keydown',
     e => {
       if (
+        container.closest('[hidden]') ||
         stage !== 'room' ||
         e.ctrlKey ||
         e.metaKey ||
@@ -5677,15 +5739,13 @@ export function createRoom({
       }
 
 
-      onStatus(
-        rest ||
-        (
-          moving
-            ? 'Moving'
-            : nearby?.name ||
-              'Ready'
-        )
-      );
+      const status = rest
+        ? (rest === 'chair' ? 'Sitting' : 'Sleeping')
+        : (moving ? 'Moving' : nearby?.name || 'Ready');
+      if (status !== lastStatus) {
+        lastStatus = status;
+        onStatus(status);
+      }
 
 
       mainShot();
@@ -5906,149 +5966,9 @@ export function createRoom({
       ) > 0;
 
 
-    // Projects monitor animation.
+    roomVisuals.visible = stage === 'opening' || stage === 'entering' || stage === 'room';
+    if (roomVisuals.visible) showCRTFrame(Math.floor(time * 6) % frameCountCRT);
 
-    if (
-      Math.floor(
-        time * 6
-      ) !==
-      Math.floor(
-        (
-          time -
-          dt
-        ) * 6
-      )
-    ) {
-      gc.fillStyle =
-        '#293f45';
-
-      gc.fillRect(
-        0,
-        0,
-        256,
-        160
-      );
-
-
-      gc.fillStyle =
-        '#ebe0bf';
-
-      gc.font =
-        '12px monospace';
-
-      gc.fillText(
-        'PROJECTS',
-        15,
-        20
-      );
-
-
-      gc.strokeStyle =
-        '#94c4c8';
-
-      gc.lineWidth =
-        2;
-
-      gc.beginPath();
-
-
-      for (
-        let i = 0;
-        i < 6;
-        i++
-      ) {
-        const angle =
-          time * .4 +
-          i *
-          Math.PI /
-          3;
-
-        const x =
-          128 +
-          Math.cos(
-            angle
-          ) *
-          46;
-
-        const y =
-          88 +
-          Math.sin(
-            angle
-          ) *
-          36;
-
-        if (i) {
-          gc.lineTo(
-            x,
-            y
-          );
-        }
-        else {
-          gc.moveTo(
-            x,
-            y
-          );
-        }
-      }
-
-
-      gc.closePath();
-
-      gc.stroke();
-
-
-      gc.fillStyle =
-        '#de8853';
-
-
-      for (
-        let i = 0;
-        i < 12;
-        i++
-      ) {
-        const x =
-          25 +
-          (
-            i * 37 +
-            time * 13
-          ) %
-          205;
-
-        const y =
-          45 +
-          (
-            i * 23
-          ) %
-          92;
-
-        gc.fillRect(
-          x,
-          y,
-          3,
-          3
-        );
-      }
-
-
-      gc.fillStyle =
-        '#b0bb96';
-
-      gc.font =
-        '10px monospace';
-
-      gc.fillText(
-        'mesh / particles / shader',
-        15,
-        146
-      );
-
-
-      gameTexture.needsUpdate =
-        true;
-    }
-
-
-    roomVisuals.visible = ['opening', 'entering', 'room'].includes(stage);
     renderer.render(
       scene,
       camera
@@ -6219,6 +6139,7 @@ export function createRoom({
 
   return {
     reset,
+    resize,
     peel,
     assistPeel,
     getPeelProgress,

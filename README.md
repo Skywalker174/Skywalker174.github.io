@@ -1,6 +1,6 @@
 # Titus’s Room / FIELD LAB 174
 
-A static Three.js portfolio inside a small personal engineering room. No build step is required.
+A static bilingual portfolio with a text homepage by default. `/#explore` opens the optional Three.js room and `/#index` opens the text index. No build step is required.
 
 ## Preview
 
@@ -8,7 +8,8 @@ Run `python -m http.server 4174 --bind 127.0.0.1` from this directory and open h
 
 ## Experience and controls
 
-- The package faces the visitor with a large readable seal. Drag right or swipe upward to peel it. Partial progress remains attached after release. Flaps stay locked until the full sticker is detached. A Finish peeling button appears only after visible progress; keyboard Enter/Space also provides assistance. There is no click-to-skip.
+- Follow project links on the homepage. Enter 3D loads Three.js and the interactive package. The corner menu returns home. Use `?lang=en` or `?lang=zh` to override browser language.
+- In 3D, drag right or swipe upward to peel the seal. Partial progress remains attached after release. Flaps stay locked until the full sticker is detached. A Finish peeling button appears only after visible progress; keyboard Enter/Space also provides assistance.
 - WASD / arrows move UNIT 174. E uses a nearby object. R resets the character.
 - Click or tap objects and crystals to interact directly from anywhere in the room. Touch screens also offer the left joystick and contextual button.
 - The camera preserves a diagonal room composition and uses dedicated shots for objects.

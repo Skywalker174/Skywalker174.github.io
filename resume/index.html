@@ -60,14 +60,12 @@
         <div class="noise-overlay"></div>
     </div>
 
-    <nav class="top-nav">
-        <div class="nav-links">
-            <a href="../#explore" class="nav-item">Campus</a>
-            <a href="../bio" class="nav-item">Bio</a>
-            <a href="../#work" class="nav-item">Work / Index</a>
-            <a href="../resume" class="nav-item active">Resume</a>
-        </div>
-    </nav>
+    <nav class="top-nav"><div class="nav-links"><a class="nav-item" data-zh="首页" href="../">Home</a>
+<a class="nav-item" data-zh="项目" href="../projects/">Projects</a>
+<a class="nav-item" data-zh="关于我" href="../bio/">About</a>
+<a class="nav-item active" aria-current="page" data-zh="简历" href="../resume/">Resume</a>
+<a class="nav-item" data-zh="索引" href="../#index">Index</a>
+<a class="nav-item" data-zh="进入 3D" href="../#explore">Enter 3D</a></div></nav>
 
     <main class="main-content">
         <section class="tab-content active" style="padding-top: 14vh; max-width: 1000px; margin: 0 auto; width: 100%;">
@@ -98,6 +96,7 @@ function display() {
     // only load the embedded pdf where it can actually be shown
     if (!small.matches) viewer.src = url + '#view=FitH';
     document.querySelector('#preview').src = version.value === 'zh' ? 'zh.png' : 'en.png';
+    document.querySelector('#preview').alt = version.value === 'zh' ? '翁提多中文简历，第 1 页' : 'Titus Weng resume, page 1';
     document.querySelector('#preview-link').href = url;
     viewer.title = version.value === 'zh' ? '翁提多中文简历' : 'Titus Weng Resume';
     download.href = url;
@@ -110,7 +109,7 @@ if (chinese) {
     download.textContent = '下载 PDF ↓';
     document.querySelector('#preview-hint').textContent = '点击查看 PDF 原文件';
     document.querySelectorAll('.nav-item').forEach((item, index) => {
-        item.textContent = ['房间', '关于我', '项目索引', '简历'][index];
+        item.textContent = item.dataset.zh;
     });
     document.querySelector('.legacy-footer a').textContent = '项目索引 ↗';
     document.querySelector('.legacy-footer a:last-child').textContent = '邮箱 ↗';
