@@ -48,3 +48,12 @@ export function preserveLanguageLinks(root) {
 }
 
 preserveLanguageLinks(document);
+
+const languageSwitch = document.getElementById('language-switch');
+if (languageSwitch) {
+  const alternate = new URL(location.href);
+  alternate.searchParams.set('lang', chinese ? 'en' : 'zh');
+  languageSwitch.href = alternate.href;
+  languageSwitch.hreflang = languageSwitch.lang = chinese ? 'en' : 'zh-CN';
+  languageSwitch.textContent = chinese ? 'English' : '中文';
+}

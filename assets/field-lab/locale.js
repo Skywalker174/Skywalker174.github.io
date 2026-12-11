@@ -2,6 +2,8 @@ import { chinese, projectNames } from './language.js';
 
 const translations = new Map(Object.entries({
   ...projectNames,
+  "Education": "教育经历",
+  "Compare American and Chinese Sign Language, then try signing numbers with your camera. The paper won second place at the SVR undergraduate symposium.": "对照美国手语和中国手语，用摄像头练习数字手势。论文获 SVR 本科生研讨会最佳论文奖第二名。",
   "Choose your view": "选择浏览方式",
   "2D portfolio": "二维作品集",
   "3D room": "三维房间",

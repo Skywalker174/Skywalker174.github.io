@@ -62,6 +62,12 @@ class PortfolioLanguages(unittest.TestCase):
         invite.wait_for()
         self.assertEqual(invite.evaluate("e => getComputedStyle(e).position"), "fixed")
         self.assertEqual(page.locator("#scene canvas").count(), 0)
+        for language, title in [("en", "2D portfolio"), ("zh", "二维作品集")]:
+            invite.locator(".invite-language").click()
+            invite.get_by_text(title).wait_for()
+            preview = invite.locator(".portfolio-preview")
+            preview.evaluate("img => img.decode()")
+            self.assertTrue(preview.get_attribute("src").endswith(f"portfolio-{language}.webp"))
         invite.get_by_text("二维作品集").click()
         self.assertTrue(page.locator(".enter-world").is_visible())
         page.reload()

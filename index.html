@@ -26,11 +26,20 @@
   <div class="wrap intro">
     <h1>Titus Weng</h1>
     <p>I studied computer science and engineering at Bucknell and now study computer engineering at Columbia. My projects span hand sign recognition, real-time graphics and simulation.</p>
+  <nav class="social"><a href="https://github.com/Skywalker174">GitHub ↗</a><a href="https://linkedin.com/in/titus-weng">LinkedIn ↗</a><a href="mailto:TiduoWeng@gmail.com">Email ↗</a><button data-exhibit="contact">Contact</button><a href="resume/">Resume ↗</a></nav>
     <a class="enter-world" href="#explore">Enter 3D</a>
     <dialog id="room-invite" aria-labelledby="view-question">
       <strong id="view-question">Choose your view</strong>
       <button class="invite-close" aria-label="Dismiss invitation">×</button>
-      <div><button class="stay-flat" autofocus>2D portfolio</button><a href="#explore">3D room</a></div>
+      <div><button class="stay-flat" autofocus>
+          <img class="portfolio-preview" width="640" height="400" alt="" loading="lazy">
+          <span>2D portfolio</span>
+        </button>
+        <a href="#explore">
+          <img src="assets/field-lab/room-preview.webp" width="640" height="400" alt="" loading="lazy">
+          <span>3D room</span>
+        </a></div>
+      <button class="invite-language" type="button"></button>
     </dialog>
 
   </div>
@@ -38,7 +47,7 @@
 <article class="chapter research" tabindex="-1">
  <div class="wrap split">
   <div class="copy"><small>SVR 2024</small><h2><button data-exhibit="vision">Sign2Sign</button></h2>
-   <p>Sign2Sign uses a webcam to recognize numbers signed by hand. The paper won second place at the SVR undergraduate symposium.</p>
+   <p>Compare American and Chinese Sign Language, then try signing numbers with your camera. The paper won second place at the SVR undergraduate symposium.</p>
    <nav><a href="projects/sign2sign/">Demo</a><a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447">Paper</a><a href="Sign2Signproject.pdf">Poster</a></nav>
   </div>
   <svg class="hand" viewBox="0 0 500 450" aria-hidden="true">
@@ -51,7 +60,7 @@
 <circle cx="251" cy="376" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="193" cy="321" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="156" cy="281" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="118" cy="256" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="93" cy="225" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="200" cy="221" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="182" cy="161" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="172" cy="116" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="165" cy="76" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="249" cy="204" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="251" cy="135" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="252" cy="89" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="254" cy="46" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="298" cy="212" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="318" cy="151" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="330" cy="112" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="342" cy="76" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/><circle cx="341" cy="236" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="371" cy="201" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="391" cy="174" r="6" fill="#193b39" stroke="#f8f8f5" stroke-width="2"/><circle cx="406" cy="149" r="6" fill="#ca552c" stroke="#f8f8f5" stroke-width="2"/></svg>
  </div>
 </article>
-<section class="wrap studies"><h2>Projects</h2>
+<section class="wrap studies"><header><h2>Projects</h2><a href="projects/">All projects</a></header>
   <a class="study-row" href="projects/splat-viewer/">
     <img loading="lazy" src="projects/media/splat.jpg" alt="">
     <div><h3>Splat Viewer</h3><p>Real-time 3D Gaussian splatting in WebGPU.</p></div>
@@ -74,12 +83,13 @@
   </a>
 </section>
 <footer class="wrap end">
- <nav class="desk-dock"><a href="projects/">All projects</a><button data-exhibit="graphics">WebGPU Learning Projects</button><button data-exhibit="work">Work / notes</button></nav>
- <h2>Titus Weng</h2>  <div class="study">
+ <nav class="desk-dock"><button data-exhibit="graphics">WebGPU Learning Projects</button><button data-exhibit="work">Work / notes</button></nav>
+ <h2>Education</h2>
+  <div class="study">
     <p>M.S. Computer Engineering, Columbia University · expected December 2027</p>
     <p>B.S. Computer Science &amp; Engineering, Bucknell University · 2026</p>
   </div>
-  <nav class="social"><a href="https://github.com/Skywalker174">GitHub ↗</a><a href="https://linkedin.com/in/titus-weng">LinkedIn ↗</a><a href="mailto:TiduoWeng@gmail.com">Email ↗</a><button data-exhibit="contact">Contact</button><a href="resume/">Resume ↗</a></nav>
+
 </footer>
 </div>
 </section>

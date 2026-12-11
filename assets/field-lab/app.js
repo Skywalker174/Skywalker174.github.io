@@ -3,21 +3,19 @@ import { chinese, preserveLanguageLinks } from './language.js';
 const $ = selector => document.querySelector(selector);
 
 const dialog = $('#exhibit'), menu = $('#menu-panel');
-const languageSwitch = $('#language-switch');
-const alternate = new URL(location.href);
-alternate.searchParams.set('lang', chinese ? 'en' : 'zh');
-alternate.hash = 'home';
-languageSwitch.href = alternate.href;
-languageSwitch.hreflang = languageSwitch.lang = chinese ? 'en' : 'zh-CN';
-languageSwitch.textContent = chinese ? 'English' : '中文';
-
-function browseWork() {
-  const first = $('#flat-view .chapter');
-  first.focus({preventScroll: true});
-  first.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-}
 function inviteToRoom() {
   const invite = $('#room-invite');
+  const preview = invite.querySelector('.portfolio-preview');
+  preview.src = chinese ? 'assets/field-lab/portfolio-zh.webp' : 'assets/field-lab/portfolio-en.webp';
+  const switcher = invite.querySelector('.invite-language');
+  const languageLink = $('#language-switch');
+  switcher.lang = languageLink.lang;
+  switcher.textContent = languageLink.textContent;
+  switcher.addEventListener('click', () => {
+    const target = new URL(languageLink.href);
+    target.hash = 'choose';
+    location.assign(target);
+  });
   const toggle = $('#view-picker');
   const key = 'field-lab.view-choice.v3';
   function show(open) {
@@ -39,10 +37,15 @@ function inviteToRoom() {
     close();
   });
   $('.invite-close').addEventListener('click', close);
-  $('.stay-flat').addEventListener('click', () => { choose(); browseWork(); });
+  $('.stay-flat').addEventListener('click', choose);
   invite.querySelector('a').addEventListener('click', choose);
   $('.enter-world').addEventListener('click', choose);
   window.addEventListener('hashchange', () => show(false));
+  if (location.hash === '#choose') {
+    history.replaceState(null, '', '#home');
+    show(true);
+    return;
+  }
   if (location.hash && location.hash !== '#home') return;
   let chosen = false;
   try { chosen = !!localStorage.getItem(key); } catch { /* Offer the choice for this visit. */ }

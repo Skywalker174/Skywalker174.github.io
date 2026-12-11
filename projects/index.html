@@ -74,6 +74,14 @@
  .tl div{grid-template-columns:1fr;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){.shot img,.feat,.card{transition:none}}
+.pj-head { margin-bottom: 28px }
+.pj .feat { background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 0 0 28px; margin-bottom: 28px; box-shadow: none }
+.pj .feat .shot { order: 0; align-self: center; border-radius: 5px }
+.pj .info { padding: 0 0 0 28px }
+.pj .info h2, .pj .pj-head h1 { font-family: system-ui, sans-serif; font-weight: 550 }
+.pj .card { background: transparent; box-shadow: none }
+@media(min-width:761px) { .pj .feat { grid-template-columns: 32% 1fr } }
+@media(max-width:760px) { .pj .feat { grid-template-columns: 1fr; gap: 16px } .pj .info { padding: 0 } }
 </style>
 </head>
 <body>
@@ -83,31 +91,30 @@
 <a class="nav-item" data-zh="关于我" href="../bio/">About</a>
 <a class="nav-item" data-zh="简历" href="../resume/">Resume</a>
 <a class="nav-item" data-zh="索引" href="../#index">Index</a>
-<a class="nav-item" data-zh="进入 3D" href="../#explore">Enter 3D</a></div></nav>
+<a class="nav-item" data-zh="进入 3D" href="../#explore">Enter 3D</a>
+<a id="language-switch" href="?lang=zh" lang="zh-CN">中文</a></div></nav>
 
 <main class="pj">
   <header class="pj-head">
     <div>
       <h1 data-zh="项目">Projects</h1>
-      <p data-zh="我做的图形、游戏和系统项目，大多可以直接在浏览器中体验。">Graphics, games and systems I built from scratch, most of them running live in the browser. Click any card to open it.</p>
+      <p data-zh="研究、图形与系统项目。">Research, graphics and systems projects.</p>
     </div>
     <span id="gpu" class="gpu" data-zh="正在检查 WebGPU…">Checking WebGPU…</span>
   </header>
-  <p id="gpu-note" class="gpu-note" data-zh="热力沙盒、高斯泼溅查看器、擂台对战 和 WebGPU 实验需要浏览器支持 WebGPU 并启用硬件加速。星图 使用 WebGL。">Kelvin &amp; Celsius, Splat Viewer, Ringout and the WebGPU demos require WebGPU and hardware acceleration. Stellar Atlas uses WebGL.</p>
-
-  <div class="label" data-zh="主要项目">Featured</div>
+  <p id="gpu-note" class="gpu-note" data-zh="热力沙盒、高斯泼溅查看器、擂台对战和 WebGPU 实验需要浏览器支持 WebGPU 并启用硬件加速。星图使用 WebGL。">Kelvin &amp; Celsius, Splat Viewer, Ringout and the WebGPU demos require WebGPU and hardware acceleration. Stellar Atlas uses WebGL.</p>
 
   <article class="feat">
-    <a class="shot" href="stellar-atlas/" aria-label="Open Stellar Atlas" data-zh-aria-label="打开 星图">
-      <img src="media/atlas.jpg" alt="Stellar Atlas: the Milky Way built from 70,000 points" data-zh-alt="星图 中由 7 万个点组成的银河系" loading="lazy" width="960" height="540">
-      <span class="play" data-zh="▶ 打开星图">▶ Open atlas</span>
+    <a class="shot" href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener" aria-label="Read the Sign2Sign paper" data-zh-aria-label="阅读 Sign2Sign 论文">
+      <img src="../assets/field-lab/sign2sign-poster.jpg" alt="Sign2Sign research poster" data-zh-alt="Sign2Sign 研究海报" loading="lazy" width="800" height="600">
+      <span class="play" data-zh="▶ 阅读论文">▶ Read the paper</span>
     </a>
     <div class="info">
-      <span class="n" data-zh="01 / 三维可视化">01 / 3D VISUALIZATION</span>
-      <h2><a href="stellar-atlas/">Stellar Atlas</a></h2>
-      <p data-zh="从 7 万个点组成的银河系，飞入太阳系并靠近地球。行星位置按所选日期和 JPL 轨道根数计算，地球自转和晨昏线跟随时钟，模拟速度最高可达每秒 10 年。">Fly from a 70,000-point Milky Way into the Solar System and down to a live Earth. Planet positions come from JPL orbital elements for any date, Earth's rotation and day–night line follow the real clock, and time can run up to 10 years per second.</p>
-      <div class="tags"><span>Three.js</span><span>WebGL</span><span data-zh="轨道力学">Orbital mechanics</span><span data-zh="镜头过渡">Camera transitions</span></div>
-      <div class="acts"><a class="go" href="stellar-atlas/" data-zh="打开 ↗">Open ↗</a></div>
+      <span class="n" data-zh="研究 · SVR 2024">RESEARCH · SVR 2024</span>
+      <h2><a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener">Sign2Sign</a></h2>
+      <p data-zh="以第一作者发表的美中手语互译研究。我采集并标注了 33,785 个三维手势样本，用 MediaPipe 提取手部关键点，并在 PyTorch 中训练卷积神经网络。论文实验中，美国手语准确率为 96.08%，中国手语为 91.76%。获 SVR 2024 本科生研讨会最佳论文奖第二名。">First-author paper on translating between American and Chinese Sign Language. I collected and labeled 33,785 3D gesture samples, extracted hand keypoints with MediaPipe and trained a CNN in PyTorch (reported study accuracy of 96.08% for ASL and 91.76% for CSL). 2nd Best Paper, SVR 2024 Undergraduate Workshop.</p>
+      <div class="tags"><span>PyTorch</span><span>MediaPipe</span><span data-zh="计算机视觉">Computer vision</span><span data-zh="研究">Research</span></div>
+      <div class="acts"><a class="go" href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener" data-zh="论文 ↗">Paper ↗</a><a href="../Sign2Signproject.pdf" target="_blank" rel="noopener" data-zh="海报">Poster</a><a href="sign2sign/" target="_blank" rel="noopener" data-zh="在线演示">Live demo</a></div>
     </div>
   </article>
 
@@ -117,7 +124,7 @@
       <span class="play" data-zh="▶ 打开查看器">▶ Open viewer</span>
     </a>
     <div class="info">
-      <span class="n" data-zh="02 / 图形渲染">02 / RENDERING</span>
+      <span class="n" data-zh="图形渲染">RENDERING</span>
       <h2><a href="splat-viewer/">Splat Viewer</a></h2>
       <p data-zh="用 WebGPU 从零实现的三维高斯泼溅渲染器。计算着色器利用 EWA 协方差投影高斯点并计算球谐函数值，GPU 基数排序从远到近排列各点，再用一次间接实例化绘制实时混合数十万个高斯点。支持 .ply 文件和流式加载 .splat 文件。">A 3D Gaussian Splatting renderer written from scratch in WebGPU. A compute pass projects each splat with the EWA covariance and evaluates spherical harmonics, a GPU radix sort orders them back to front, and one indirect instanced draw blends hundreds of thousands of splats in real time. Loads .ply and streaming .splat files.</p>
       <div class="tags"><span>WebGPU</span><span data-zh="GPU 基数排序">GPU radix sort</span><span data-zh="高斯泼溅">Gaussian splatting</span><span data-zh="间接绘制">Indirect draw</span></div>
@@ -126,16 +133,16 @@
   </article>
 
   <article class="feat">
-    <a class="shot" href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener" aria-label="Read the Sign2Sign paper" data-zh-aria-label="阅读 Sign2Sign 论文">
-      <img src="../assets/field-lab/sign2sign-poster.jpg" alt="Sign2Sign research poster" data-zh-alt="Sign2Sign 研究海报" loading="lazy" width="800" height="600">
-      <span class="play" data-zh="▶ 阅读论文">▶ Read the paper</span>
+    <a class="shot" href="stellar-atlas/" aria-label="Open Stellar Atlas" data-zh-aria-label="打开 星图">
+      <img src="media/atlas.jpg" alt="Stellar Atlas: the Milky Way built from 70,000 points" data-zh-alt="星图 中由 7 万个点组成的银河系" loading="lazy" width="960" height="540">
+      <span class="play" data-zh="▶ 打开星图">▶ Open atlas</span>
     </a>
     <div class="info">
-      <span class="n" data-zh="03 / 研究 · SVR 2024">03 / RESEARCH · SVR 2024</span>
-      <h2><a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener">Sign2Sign</a></h2>
-      <p data-zh="以第一作者发表的美中手语互译研究。我采集并标注了 33,785 个三维手势样本，用 MediaPipe 提取手部关键点，并在 PyTorch 中训练卷积神经网络。美式手语准确率为 96.08%，中国手语为 91.76%。获 SVR 2024 本科生研讨会最佳论文奖第二名。">First-author paper on translating between American and Chinese Sign Language. I collected and labeled 33,785 3D gesture samples, extracted hand keypoints with MediaPipe and trained a CNN in PyTorch (96.08% ASL, 91.76% CSL accuracy). 2nd Best Paper, SVR 2024 Undergraduate Workshop.</p>
-      <div class="tags"><span>PyTorch</span><span>MediaPipe</span><span data-zh="计算机视觉">Computer vision</span><span data-zh="研究">Research</span></div>
-      <div class="acts"><a class="go" href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" target="_blank" rel="noopener" data-zh="论文 ↗">Paper ↗</a><a href="../Sign2Signproject.pdf" target="_blank" rel="noopener" data-zh="海报">Poster</a><a href="sign2sign/" target="_blank" rel="noopener" data-zh="在线演示">Live demo</a></div>
+      <span class="n" data-zh="三维可视化">3D VISUALIZATION</span>
+      <h2><a href="stellar-atlas/">Stellar Atlas</a></h2>
+      <p data-zh="从 7 万个点组成的银河系，飞入太阳系并靠近地球。行星位置按所选日期和 JPL 轨道根数计算，地球自转和晨昏线跟随时钟，模拟速度最高可达每秒 10 年。">Fly from a 70,000-point Milky Way into the Solar System and down to a live Earth. Planet positions come from JPL orbital elements for any date, Earth's rotation and day–night line follow the real clock, and time can run up to 10 years per second.</p>
+      <div class="tags"><span>Three.js</span><span>WebGL</span><span data-zh="轨道力学">Orbital mechanics</span><span data-zh="镜头过渡">Camera transitions</span></div>
+      <div class="acts"><a class="go" href="stellar-atlas/" data-zh="打开 ↗">Open ↗</a></div>
     </div>
   </article>
 

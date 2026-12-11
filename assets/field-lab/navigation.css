@@ -1,9 +1,22 @@
 /* Shared masthead and palette for the document pages. */
 body:not([data-view="world"]){--paper:#faf9f5;--ink:#202923;--muted:#58635c;--line:#d7dbd3;--orange:#ad4723;--green:#315745}
-.top-nav{max-width:1040px;margin:auto;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
+.top-nav{width:min(89%,1000px);margin:auto;padding:24px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
 .top-nav::before{content:"FIELD LAB / 174";padding-left:36px;background:url("orbit.svg") left center/28px no-repeat;font:600 12px var(--mono);letter-spacing:1px}
 .nav-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px;font:13px/1.5 system-ui,sans-serif}
 .nav-item{padding:7px 0;color:var(--muted)}
 .nav-item.active{color:var(--ink);text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:7px}
 #language-switch{color:var(--muted)}
-@media(max-width:700px){.top-nav{padding:17px 20px;align-items:flex-start;flex-direction:column;gap:10px}.nav-links{gap:3px 16px}}
+@media(max-width:700px){.top-nav{padding:17px 0;align-items:flex-start;flex-direction:column;gap:10px}.nav-links{gap:3px 16px}}
+
+@media(max-width:920px) {
+  .top-nav { flex-direction: column; align-items: flex-start; gap: 10px }
+  .nav-links { gap: 4px 16px }
+}
+@media(max-width:560px) {
+  .top-nav { position: relative; gap: 12px }
+  .nav-links { width: 100%; justify-content: space-between; gap: 4px 8px }
+  #language-switch { position: absolute; right: 0; top: 10px; padding: 6px 0 }
+  #view-picker { position: absolute; right: 76px; top: 10px }
+}
+body[data-view="index"] > #index-view { max-width: 1000px; width: 89%; padding: 56px 0; font: 16px/1.8 system-ui }
+body[data-view="index"] > #index-view h1 { font-size: 36px; font-weight: 550 }
