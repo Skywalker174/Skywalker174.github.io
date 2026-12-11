@@ -16,37 +16,43 @@ function browseWork() {
   first.focus({preventScroll: true});
   first.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
 }
-$('#room-invite button').addEventListener('click', browseWork);
-
-// A first visit can continue without answering or moving keyboard focus.
 function inviteToRoom() {
-  if (location.hash && location.hash !== '#home') return;
-  const key = 'field-lab.room-invite.v1';
-  try {
-    if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, 'seen');
-  } catch {
-    // Without persistent storage the permanent link is enough.
-    return;
-  }
   const invite = $('#room-invite');
-  const events = new AbortController();
-  const options = {signal: events.signal};
-  invite.hidden = false;
-  function dismiss() {
-    const restore = invite.contains(document.activeElement);
-    invite.hidden = true;
-    if (restore) $('.enter-world').focus({preventScroll:true});
-    events.abort();
+  const toggle = $('#view-picker');
+  const key = 'field-lab.view-choice.v2';
+  function show(open) {
+    invite.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
   }
-  document.addEventListener('click', e => {
-    if (e.target.closest('a,button')) dismiss();
-  }, options);
+  function choose() {
+    show(false);
+    try { localStorage.setItem(key, 'chosen'); } catch { /* In-memory dismissal still works. */ }
+  }
+  function close() {
+    choose();
+    toggle.focus({preventScroll: true});
+  }
+  toggle.addEventListener('click', () => {
+    if (invite.hidden) {
+      show(true);
+      $('.stay-flat').focus({preventScroll: true});
+    } else close();
+  });
+  $('.invite-close').addEventListener('click', close);
+  $('.stay-flat').addEventListener('click', () => { choose(); browseWork(); });
+  invite.querySelector('a').addEventListener('click', choose);
+  $('.enter-world').addEventListener('click', choose);
+  window.addEventListener('hashchange', () => show(false));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') dismiss();
-  }, options);
-  window.addEventListener('hashchange', dismiss, options);
-  window.addEventListener('pagehide', dismiss, options);
+    if (e.key === 'Escape' && !invite.hidden && !dialog.open) close();
+  });
+  document.addEventListener('click', e => {
+    if (!invite.hidden && e.target.closest('[data-exhibit]')) show(false);
+  });
+  if (location.hash && location.hash !== '#home') return;
+  let chosen = false;
+  try { chosen = !!localStorage.getItem(key); } catch { /* Offer the choice for this visit. */ }
+  show(!chosen);
 }
 
 const webgpuStudies = [
@@ -952,7 +958,7 @@ function route() {
   }
   if (hash && !dialog.open) {
     const target = view === 'world' ? ($('#peel-button').hidden ? $('#scene') : $('#peel-button'))
-      : view === 'index' ? $('.index-modes a') : ($('#room-invite').hidden ? $('.enter-world') : $('#room-invite a'));
+      : view === 'index' ? $('.index-modes a') : ($('#room-invite').hidden ? $('.enter-world') : $('.stay-flat'));
     target.focus({preventScroll: true});
   }
 }

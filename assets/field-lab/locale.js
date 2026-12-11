@@ -2,6 +2,9 @@ import { chinese, projectNames } from './language.js';
 
 const translations = new Map(Object.entries({
   ...projectNames,
+  "Choose your view": "选择浏览方式",
+  "2D portfolio": "二维作品集",
+  "3D room": "三维房间",
   "A two-player puzzle game with heat transfer and phase changes.": "以热传导和物态变化为机制的双人解谜游戏。",
   "Explore the galaxy and planetary orbits in WebGL.": "用 WebGL 展示银河系和行星轨道。",
   "I studied computer science and engineering at Bucknell and now study computer engineering at Columbia. My projects span hand sign recognition, real-time graphics and simulation.": "我本科毕业于巴克内尔大学，现在哥伦比亚大学读计算机工程硕士。我做过手势识别、实时渲染和交互模拟。",
