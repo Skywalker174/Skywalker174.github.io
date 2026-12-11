@@ -41,6 +41,11 @@ class PortfolioLanguages(unittest.TestCase):
             page = self.browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="reduce")
             self.addCleanup(page.context.close)
             page.goto(f"{self.origin}/?lang={lang}")
+            box = page.locator("#room-invite").bounding_box()
+            self.assertAlmostEqual(box["x"] + box["width"] / 2, width / 2, delta=1)
+            self.assertAlmostEqual(box["y"] + box["height"] / 2, 425, delta=1)
+            self.assertGreaterEqual(box["width"], min(580, width - 40))
+            page.locator(".stay-flat").click()
             self.assertEqual(page.locator(".study-row").count(), 5)
             for section in page.locator(".study-row").all():
                 section.scroll_into_view_if_needed()
@@ -88,6 +93,7 @@ class PortfolioLanguages(unittest.TestCase):
                         };
                     """)
                     page.goto(f"{self.origin}/{query}")
+                    page.locator(".stay-flat").click()
                     page.locator("#flat-view").wait_for()
                     heading = page.locator('.study-row[href="projects/stellar-atlas/"] h3')
                     self.assertEqual(heading.inner_text(), "星图" if language == "zh" else "Stellar Atlas")

@@ -19,9 +19,10 @@ function browseWork() {
 function inviteToRoom() {
   const invite = $('#room-invite');
   const toggle = $('#view-picker');
-  const key = 'field-lab.view-choice.v2';
+  const key = 'field-lab.view-choice.v3';
   function show(open) {
-    invite.hidden = !open;
+    if (open && !invite.open) invite.showModal();
+    if (!open && invite.open) invite.close();
     toggle.setAttribute('aria-expanded', String(open));
   }
   function choose() {
@@ -32,23 +33,16 @@ function inviteToRoom() {
     choose();
     toggle.focus({preventScroll: true});
   }
-  toggle.addEventListener('click', () => {
-    if (invite.hidden) {
-      show(true);
-      $('.stay-flat').focus({preventScroll: true});
-    } else close();
+  toggle.addEventListener('click', () => show(true));
+  invite.addEventListener('cancel', event => {
+    event.preventDefault();
+    close();
   });
   $('.invite-close').addEventListener('click', close);
   $('.stay-flat').addEventListener('click', () => { choose(); browseWork(); });
   invite.querySelector('a').addEventListener('click', choose);
   $('.enter-world').addEventListener('click', choose);
   window.addEventListener('hashchange', () => show(false));
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !invite.hidden && !dialog.open) close();
-  });
-  document.addEventListener('click', e => {
-    if (!invite.hidden && e.target.closest('[data-exhibit]')) show(false);
-  });
   if (location.hash && location.hash !== '#home') return;
   let chosen = false;
   try { chosen = !!localStorage.getItem(key); } catch { /* Offer the choice for this visit. */ }
@@ -958,7 +952,7 @@ function route() {
   }
   if (hash && !dialog.open) {
     const target = view === 'world' ? ($('#peel-button').hidden ? $('#scene') : $('#peel-button'))
-      : view === 'index' ? $('.index-modes a') : ($('#room-invite').hidden ? $('.enter-world') : $('.stay-flat'));
+      : view === 'index' ? $('.index-modes a') : (!$('#room-invite').open ? $('.enter-world') : $('.stay-flat'));
     target.focus({preventScroll: true});
   }
 }
