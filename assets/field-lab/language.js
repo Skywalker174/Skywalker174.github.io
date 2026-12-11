@@ -31,7 +31,7 @@ export const projectNames = {
 // An explicit preview language travels with portfolio links. A regular visit
 // always follows the browser again, including when both languages are installed.
 const siteRoot = new URL('../../', import.meta.url);
-const pagePaths = new Set(['', 'index.html', ...['bio', 'projects', 'resume'].flatMap(
+const pagePaths = new Set(['', 'index.html', ...['bio', 'projects', 'projects/sign2sign', 'resume'].flatMap(
   path => [path, path + '/', path + '/index.html']
 )].map(path => siteRoot.pathname + path));
 

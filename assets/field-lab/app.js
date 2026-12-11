@@ -245,14 +245,11 @@ const exhibits = {
       </p>
 
       <p>
-        Web demo: webcam-based recognition of digits 1–10,
-        with 11 as an exception.
-        Trained on a small dataset;
-        accuracy varies with hand orientation.
+        Compare six everyday expressions in American and Chinese Sign Language. Translate written vocabulary or try numbers and selected hand movements with your camera.
       </p>
 
       ${link(
-        'https://websign2sign.web.app/',
+        'projects/sign2sign/',
         'Open demo',
         true
       )}

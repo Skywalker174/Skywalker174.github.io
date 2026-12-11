@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign2Sign</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<main>
+<header><h1>Sign2Sign</h1><a id="language"></a></header>
+<p data-en="Compare signs, translate written vocabulary, or practise with your camera." data-zh="对照美国手语和中国手语，翻译中英文词句，或用摄像头练习。"></p>
+<section><h2 data-en="Words and phrases" data-zh="常用词句"></h2>
+<form id="lookup"><label for="query" data-en="Enter English or Chinese" data-zh="输入中文或英文"></label>
+<div class="controls"><input id="query" maxlength="240" value="Hello, thank you" required><button data-en="Translate" data-zh="翻译"></button></div></form>
+<p data-en="Matches the six phrases below and numbers 1–10 in written order." data-zh="按输入顺序匹配下列六个词句和数字 1 至 10。"></p>
+<div id="words" class="controls"></div><div id="matches" aria-live="polite"></div></section>
+<section>
+<h2 data-en="Number signs" data-zh="数字手势"></h2>
+<div id="digits" role="group"></div>
+<div class="pair">
+<figure><img id="asl" width="240" height="180"><figcaption data-en="American Sign Language (ASL)" data-zh="美国手语（ASL）"></figcaption></figure>
+<figure><img id="csl" width="240" height="180"><figcaption data-en="Chinese Sign Language (CSL)" data-zh="中国手语（CSL）"></figcaption></figure>
+</div></section>
+<section><h2 data-en="Camera recognition" data-zh="摄像头识别"></h2>
+<p data-en="Hold one hand in view. Recognition runs on your device and can vary with hand orientation." data-zh="让一只手完整入镜。识别在本机运行，手掌朝向会影响结果。"></p>
+<div class="controls"><label><span data-en="Practice" data-zh="练习模式"></span>
+<select id="practice"><option value="words" data-en="Words" data-zh="词语"></option><option value="digits" data-en="Numbers" data-zh="数字"></option></select></label><label><span data-en="Input" data-zh="输入手语"></span> <select id="mode"><option value="asl">ASL → CSL</option><option value="csl">CSL → ASL</option></select></label><button id="start"></button><button id="stop" hidden></button></div>
+<p id="scope"></p><p role="status" id="status"></p>
+<div id="live" hidden><div class="preview"><video id="camera" muted playsinline></video><canvas id="overlay" aria-hidden="true"></canvas></div><figure><figcaption id="target"></figcaption><output id="result">—</output><p id="cue"></p><img id="translation" width="160" height="120" hidden></figure></div>
+<div id="caption-tools" hidden><button id="append" disabled data-en="Add result to text" data-zh="将结果加入文字"></button>
+<button id="clear" data-en="Clear text" data-zh="清空文字"></button></div>
+<p id="transcript" aria-live="polite"></p>
+</section>
+<footer><a href="https://sol.sbc.org.br/index.php/svr_estendido/article/view/30447" data-en="Research paper ↗" data-zh="研究论文 ↗"></a> · <a href="https://skywalker174.github.io/" data-en="Portfolio ↗" data-zh="个人网站 ↗"></a></footer>
+</main></body></html>

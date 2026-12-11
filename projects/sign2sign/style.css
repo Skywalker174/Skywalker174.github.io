@@ -1,0 +1,38 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: #fafaf7; color: #20322c; font: 16px/1.6 system-ui,sans-serif }
+main { width: min(720px, 90%); margin: 40px auto }
+header, .controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+header { justify-content: space-between }
+h1, h2, p, figure { margin: 0 }
+h1 { font-size: 36px; letter-spacing: -.045em }
+h2 { font-size: 21px; margin-bottom: 12px }
+p { color: #50625a; margin: 8px 0 16px }
+a { color: #305e48 }
+section, footer { border-top: 1px solid #cfd6cf; padding: 22px 0 10px }
+#digits { display: flex; flex-wrap: wrap; gap: 4px }
+button, select { min-height: 44px; padding: 8px 14px; border: 1px solid #acb8af; border-radius: 5px; background: white; color: inherit; font: inherit; cursor: pointer }
+button[aria-pressed=true], #start { background: #294b3b; color: white }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #a75220; outline-offset: 2px }
+.pair, #live { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 16px 0 }
+figure { padding: 12px; background: white; text-align: center; border: 1px solid #dce1db }
+figure img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: contain; display: block }
+figcaption { font-size: 14px }
+#live video { width: 100%; align-self: center; transform: scaleX(-1); background: #19221c }
+#result { font-size: 26px; font-variant-numeric: tabular-nums }
+#status { font-size: 14px }
+@media(max-width:480px) { main { margin: 22px auto } #digits { display: grid; grid-template-columns: repeat(5,1fr) } .controls { gap: 8px } figure { padding: 5px } }
+
+.preview { position: relative; align-self: center }
+.preview video { display: block }
+.preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); pointer-events: none }
+
+#lookup { margin: 14px 0 }
+#query { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #acb8af; border-radius: 5px; font: inherit }
+#words { gap: 6px }
+#matches article { margin: 14px 0; border-left: 2px solid #b4c7bc; padding-left: 12px }
+#matches h3 { margin: 0; font-size: 17px }
+#matches p { margin: 5px 0; font-size: 14px }
+#matches img { object-fit: contain }
+#result { overflow-wrap: anywhere }
+#append:disabled { opacity: .5 }
